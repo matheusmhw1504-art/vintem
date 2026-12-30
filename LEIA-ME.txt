@@ -1,0 +1,18 @@
+VINTÉM: site de demonstração
+
+Como hospedar: suba a pasta inteira em qualquer hospedagem estática (Vercel, por exemplo). A página inicial é index.html.
+Abrir o index.html com dois cliques não carrega o 3D: o navegador bloqueia módulos fora de um servidor.
+
+A primeira tela é o login. A apresentação para a escola fica em #apresentacao.
+
+Acessos de demonstração (js/config.js)
+  Aluno: aluno123 / 123aluno
+  Professor: professor123 / 123professor
+O login não protege nada: as senhas ficam no código e não há servidor. Não use com dados reais de alunos.
+
+[CONFIRMAR] antes de publicar
+  - Nome: pesquisar "Vintém" no INPI e o domínio no registro.br
+  - Endereço completo da imagem de compartilhamento (og:image) no index.html
+  - Revisão do conteúdo por um professor
+
+Licenças: three.js (MIT); fontes Besley e Archivo (SIL OFL 1.1).
