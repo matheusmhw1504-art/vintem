@@ -12,7 +12,7 @@ const iso = (d) => d.split('/').reverse().join('-');
 const agora = () => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(',', ' às');
 
 async function uma(s) {
-  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s.n}/dados/ultimos/3?formato=json`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s.n}/dados/ultimos/3?formato=json`, { headers: { accept: 'application/json', 'user-agent': 'Vintem/1.0 (+https://vintem.veyroni-co.workers.dev)' }, signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error(`série ${s.n}: ${r.status}`);
   const l = (await r.json()).filter((x) => x && /^\d\d\/\d\d\/\d{4}$/.test(x.data)).sort((a, b) => iso(a.data) < iso(b.data) ? 1 : -1), u = l[0], valor = u ? Number(u.valor) : NaN;
   if (!Number.isFinite(valor) || valor < s.min || valor > s.max) throw new Error(`série ${s.n}: valor fora do esperado`);
