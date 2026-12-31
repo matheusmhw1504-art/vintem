@@ -21,7 +21,7 @@ const FONTES = {
   },
   dolar: async () => { // a fonte só responde até ontem e devolve o último dia útil
     const ontem = brasil(new Date(Date.now() - 864e5)).split('/').reverse().join('-'), l = (await le(`https://brasilapi.com.br/api/cambio/v1/cotacao/USD/${ontem}`)).cotacoes, c = l.find((x) => /FECHAMENTO/.test(x.tipo_boletim) && !/INTERBANC/.test(x.tipo_boletim)) || l[l.length - 1];
-    return { valor: Number(c.cotacao_venda), em: c.data_hora_cotacao.slice(0, 10).split('-').reverse().join('/') };
+    return { valor: Number(c.cotacao_venda), em: 'PTAX de ' + c.data_hora_cotacao.slice(0, 10).split('-').reverse().join('/') };
   },
 };
 async function uma(id) {
