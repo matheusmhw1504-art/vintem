@@ -1,18 +1,30 @@
-VINTÉM: site de demonstração
+VINTÉM: protótipo da plataforma
 
 Como hospedar: suba a pasta inteira em qualquer hospedagem estática (Vercel, por exemplo). A página inicial é index.html.
-Abrir o index.html com dois cliques não carrega o 3D: o navegador bloqueia módulos fora de um servidor.
-
-A primeira tela é o login. A apresentação para a escola fica em #apresentacao.
+Também abre com dois cliques no index.html, sem internet.
 
 Acessos de demonstração (js/config.js)
   Aluno: aluno123 / 123aluno
   Professor: professor123 / 123professor
-O login não protege nada: as senhas ficam no código e não há servidor. Não use com dados reais de alunos.
+  Coordenação: escola123 / 123escola
+O login não protege nada: as senhas ficam no código e não há servidor. O progresso fica no aparelho de quem usa. Não use com dados reais de alunos.
+As turmas de exemplo são inventadas (js/dados.js) e podem ser escondidas. As que o professor cria ficam só no aparelho dele.
+Hospede com compressão (gzip ou brotli): a abertura fica bem mais rápida.
+
+O que tem
+  Aluno: início com tarefas, trilha em unidades, treino, prova de entrada e de saída, caderno, projeto final (lia/)
+  Professor: painel com gráficos, agenda da semana, turmas próprias (criar, editar, lançar resultados, diário, relatório), cópia dos dados para outro aparelho, o que o aluno aprende por tópico (com o porquê), plano de aula, gabarito, modo aula para projetar, tarefas, leitura de códigos
+  Coordenação: visão das turmas, conteúdo e mapa da BNCC
+  Apresentação para a escola: #apresentacao
+
+Onde está o conteúdo: js/c-<etapa>.js. São 40 temas e 408 questões. As explicações por tópico ficam em js/a-<etapa>.js. js/indice.js é o índice leve que abre com a página.
 
 [CONFIRMAR] antes de publicar
   - Nome: pesquisar "Vintém" no INPI e o domínio no registro.br
   - Endereço completo da imagem de compartilhamento (og:image) no index.html
-  - Revisão do conteúdo por um professor
+  - Revisão do conteúdo por um professor de cada etapa
+  - Regras que mudam todo ano: jornada de trabalho, teto do MEI, imposto de renda e Pix
 
-Licenças: three.js (MIT); fontes Besley e Archivo (SIL OFL 1.1).
+Para virar produto de verdade: login real, banco de dados da escola, política de privacidade (LGPD, com dados de menores) e termo de uso.
+
+Licença das fontes: Besley e Archivo (SIL OFL 1.1).

@@ -910,7 +910,7 @@
     window.addEventListener('hashchange', () => desenhar(true));
   }
   // Dentro da trilha, a página de fora é que conversa com o visualizador; aqui basta iniciar.
-  const quente = window.name === 'sistema' ? null : window.claude && window.claude.hot;
+  const quente = null;
   if (quente && quente.snapshot) quente.snapshot(() => JSON.parse(JSON.stringify(S)));
   if (quente && quente.ready) quente.ready(iniciar); else iniciar(quente && quente.data);
 })();

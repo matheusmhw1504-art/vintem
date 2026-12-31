@@ -1,0 +1,8 @@
+{
+  // Site estático: a Cloudflare publica os arquivos desta pasta a cada envio para o branch main.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vintem",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." }
+}

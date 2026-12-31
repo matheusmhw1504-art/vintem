@@ -72,12 +72,12 @@
   }
   const aposta = (valor, volta, rodadas) => valor * Math.pow(volta / 100, rodadas);
 
-  /* Código do resultado: tema (0 a 15), 1ª resposta de 4 questões (0 a 3) e decisão (0 a 2). Sem dado pessoal. */
+  /* Código do resultado: tema (0 a 37), 1ª resposta de 4 questões (0 a 3) e decisão (0 a 2). Sem dado pessoal. */
   const L = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 31 símbolos, sem 0 O 1 I L
   const PESO = [3, 5, 7];
   const digito = (c) => (soma(c.map((v, k) => v * PESO[k])) + 11) % 31;
   function gerarCodigo(tema, respostas, decisao) {
-    if (!(tema >= 0 && tema < 16) || respostas.length !== 4 || respostas.some((r) => !(r >= 0 && r < 4)) || !(decisao >= 0 && decisao < 3)) throw new Error('Resultado incompleto.');
+    if (!(tema >= 0 && tema < 38) || respostas.length !== 4 || respostas.some((r) => !(r >= 0 && r < 4)) || !(decisao >= 0 && decisao < 3)) throw new Error('Resultado incompleto.');
     let n = tema; respostas.forEach((r) => { n = n * 4 + r; }); n = n * 3 + decisao;
     const c = [Math.floor(n / 961), Math.floor(n / 31) % 31, n % 31];
     return [...c, digito(c)].map((v) => L[v]).join('');
@@ -88,8 +88,10 @@
     let n = c[0] * 961 + c[1] * 31 + c[2];
     const decisao = n % 3; n = Math.floor(n / 3);
     const r = [0, 0, 0, 0]; for (let k = 3; k >= 0; k--) { r[k] = n % 4; n = Math.floor(n / 4); }
-    return n < 16 ? { tema: n, respostas: r, decisao } : null;
+    return n < 38 ? { tema: n, respostas: r, decisao } : null;
   }
   const api = { FAIXAS, CENARIOS, FIXA, REAJUSTE, centavos, desconto, simples, composto, parcelaPrice, divida, real, mesesParaMeta, carteira, financiamento, comprarOuInvestir, aposta, gerarCodigo, lerCodigo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Fin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+window.Fmt = (() => { const R = (x, c = 2) => 'R$\u00a0' + Number(x).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }); return { R, R0: (x) => R(Math.round(x), 0), P: (x, c = 1) => Number(x).toLocaleString('pt-BR', { maximumFractionDigits: c }).replace('-', '\u2212') + '%', meses: (n) => n === 1 ? '1 mês' : n.toLocaleString('pt-BR') + ' meses' }; })();
