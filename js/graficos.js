@@ -12,7 +12,7 @@ window.Graficos = (() => {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     for (let v = 0; v <= teto + p / 2; v += p) svg.append(s('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: v ? 'gr-grade' : 'gr-base' }), s('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'gr-txt' }, curto(v)));
     const px = Math.max(1, Math.ceil(n / Math.min(6, Math.max(2, Math.floor((W - 80) / 70)))));
-    for (let k = 0; k <= n; k += px) svg.append(s('text', { x: X(k), y: H - 12, 'text-anchor': k === 0 ? 'start' : k === n ? 'end' : 'middle', class: 'gr-txt' }, k + (k + px > n ? ' ' + g.eixo : '')));
+    for (let k = 0; k <= n; k += px) svg.append(s('text', { x: X(k), y: H - 12, 'text-anchor': k === 0 ? 'start' : k === n ? 'end' : 'middle', class: 'gr-txt' }, g.rot ? g.rot[k] : k + (k + px > n ? ' ' + g.eixo : '')));
     g.series.forEach(([nome, pts, cor], i) => {
       const d = pts.map((v, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
       if (i === 0) svg.append(s('path', { d: d + `L${X(pts.length - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z`, class: 'gr-area c-' + cor }));

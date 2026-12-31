@@ -4,3 +4,4 @@
 node_modules
 wrangler.jsonc
 LEIA-ME.txt
+worker.js

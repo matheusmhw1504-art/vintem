@@ -18,7 +18,7 @@
     const desenha = () => { if (g && g.tipo === 'linhas' && svg.clientWidth) ctl = window.Graficos.linhas(svg, g); };
     const ro = new ResizeObserver(desenha); ro.observe(caixa);
     const val = (x) => g.eixo === 'meses' && x < 1e5 ? window.Fmt.R(x) : R0(x);
-    const mostra = (k) => { dica.textContent = `${k} ${k === 1 ? { meses: 'mês', anos: 'ano' }[g.eixo] || g.eixo : g.eixo}: ` + g.series.map(([n, p]) => `${n} ${val(p[k])}`).join(' · '); };
+    const mostra = (k) => { dica.textContent = (g.rotulo ? g.rotulo(k) + ': ' : `${k} ${k === 1 ? { meses: 'mês', anos: 'ano' }[g.eixo] || g.eixo : g.eixo}: `) + g.series.map(([n, p]) => `${n} ${val(p[k])}`).join(' · '); };
     svg.addEventListener('pointermove', (ev) => { if (ctl) mostra(ctl.em(ev.clientX - svg.getBoundingClientRect().left)); });
     svg.addEventListener('pointerleave', () => { if (ctl) { ctl.sair(); mostra(g.x.length - 1); } });
     return { caixa, pinta(novoG) {
@@ -66,7 +66,7 @@
     const p = t.pratica, topo = h('div.abre', null, h('h1', { id: 'titulo', tabindex: '-1' }, p.titulo), h('p', null, p.texto));
     const fim = rodape(botao('voltar', 'Voltar', '', () => ir(0)), botao('seguir', 'Ir para as questões', '.botao--forte', () => ir(2)));
     const meio = meioPratica(p, d), marca = () => { if (!d.mexeu) { d.mexeu = true; guardar(); } }; meio.addEventListener('input', marca); meio.addEventListener('click', (e) => { if (e.target.closest('button,label')) marca(); });
-    return h('div.corpo.corpo--pratica', null, topo, meio, h('p.nota', null, p.limite), fim);
+    return h('div.corpo.corpo--pratica', null, topo, meio, h('p.nota', null, p.limite), t.id === 'investimentos' ? h('p.acoes', null, V.link('#investir/simular', 'Testar com os anos que aconteceram', '', 'ver-investir')) : null, fim);
   }
   function caixaDesafio(p, d) {
     const st = h('p.desafio__s', { role: 'status' });

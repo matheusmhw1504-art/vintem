@@ -9,7 +9,7 @@
 :root {
   color-scheme: light;
   --papel:#FFFFFF; --campo:#EDF3EA; --tinta:#14211E; --tinta-2:#4C5D56;
-  --linha:#B4C8BA; --borda:#7D9086;
+  --linha:#D5E1D7; --borda:#7D9086;
   --parede:#EDF3EA; --chao:#C3D5C8;
   --azul:#0B4A3E; --azul-claro:#EDF3EA; --azul-texto:#0B4A3E;
   --cofre:#1B6152; --cofre-porta:#0B4A3E; --cofre-sombra:#07362D; --cofre-fundo:#14211E; --cofre-metal:#E4F0EC;
@@ -18,7 +18,7 @@
   --carta:#EDF3EA; --veu:rgba(20,24,48,.6);
   --titulo:Besley,Rockwell,"Avenir Next",system-ui,sans-serif;
   --texto:Archivo,"Helvetica Neue",system-ui,sans-serif;
-  --raio:2px; --sai:cubic-bezier(.23,1,.32,1);
+  --raio:14px; --sai:cubic-bezier(.23,1,.32,1);
 }
 
 *,*::before,*::after { box-sizing:border-box; }
@@ -42,7 +42,7 @@ button,input { font:inherit; color:inherit; }
 .topo { display:flex; align-items:center; gap:12px; min-height:52px; padding:4px 16px; }
 .topo__mes { font-weight:700; }
 .passos { display:flex; gap:5px; flex:1; }
-.passos i { width:18px; height:8px; border-radius:2px; border:1.5px solid var(--borda); }
+.passos i { width:18px; height:8px; border-radius:9px; border:1.5px solid var(--borda); }
 .passos .feito,.passos .agora { background:var(--azul); border-color:var(--azul); }
 .passos .agora { width:32px; }
 .painel { flex:1; display:flex; flex-direction:column; gap:20px; padding:24px 16px 28px; }
@@ -81,8 +81,8 @@ button,input { font:inherit; color:inherit; }
 
 /* ---------- Divisão do salário ---------- */
 .salario__faixa { display:flex; gap:3px; height:40px; margin:10px 0 8px; }
-.salario__faixa span:first-child { flex:3; background:var(--borda); border-radius:2px; }
-.salario__faixa span:last-child { flex:1; background:var(--moeda); border-radius:2px; }
+.salario__faixa span:first-child { flex:3; background:var(--borda); border-radius:8px; }
+.salario__faixa span:last-child { flex:1; background:var(--moeda); border-radius:8px; }
 .salario__pares { display:flex; gap:3px; line-height:1.3; }
 .salario__pares > div:first-child { flex:3; } .salario__pares > div:last-child { flex:1; min-width:max-content; text-align:right; }
 .salario__pares strong { display:block; }
@@ -106,7 +106,7 @@ button,input { font:inherit; color:inherit; }
 .aviso--errado { background:var(--errado-fundo); color:var(--errado); }
 
 /* ---------- Carta de imprevisto ---------- */
-.carta { position:relative; width:min(100%,300px); padding:22px 18px 16px; display:grid; grid-template-columns:78px 1fr; gap:14px; align-items:center; background:var(--carta); color:#1A2040; border-radius:2px; transform:rotate(-1.5deg); box-shadow:0 5px 0 rgba(26,32,64,.16); }
+.carta { position:relative; width:min(100%,300px); padding:22px 18px 16px; display:grid; grid-template-columns:78px 1fr; gap:14px; align-items:center; background:var(--carta); color:#1A2040; border-radius:20px; transform:rotate(-1.5deg); box-shadow:0 5px 0 rgba(26,32,64,.16); }
 .carta::before { content:""; position:absolute; top:-8px; left:50%; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#0B4A3E; box-shadow:inset -3px -3px 0 #12347F; }
 .carta svg { width:78px; height:auto; display:block; }
 .carta p { line-height:1.3; }
@@ -126,7 +126,7 @@ button,input { font:inherit; color:inherit; }
 .forma__topo { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 .forma__topo b { font-size:1.125rem; }
 .forma__barra { display:flex; gap:2px; height:18px; }
-.forma__barra i { height:100%; width:var(--base); background:var(--azul-texto); border-radius:2px; }
+.forma__barra i { height:100%; width:var(--base); background:var(--azul-texto); border-radius:9px; }
 .forma__barra i + i { width:var(--extra-p); background:var(--extra); }
 .forma__pe { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; font-size:.9375rem; }
 .forma__pe > :last-child { margin-left:auto; }
@@ -135,7 +135,7 @@ button,input { font:inherit; color:inherit; }
 .forma input:checked + .forma__corpo { border-color:var(--azul-texto); background:var(--azul-claro); box-shadow:inset 0 0 0 1px var(--azul-texto); }
 .forma input:disabled + .forma__corpo { border-style:dashed; color:var(--tinta-2); cursor:not-allowed; }
 .legenda { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.9375rem; }
-.legenda span::before { content:""; display:inline-block; width:12px; height:12px; margin-right:7px; border-radius:2px; background:var(--azul-texto); }
+.legenda span::before { content:""; display:inline-block; width:12px; height:12px; margin-right:7px; border-radius:4px; background:var(--azul-texto); }
 .legenda .legenda--extra::before { background:var(--extra); }
 
 /* ---------- Conta digitada ---------- */
@@ -153,16 +153,16 @@ button,input { font:inherit; color:inherit; }
 .conta--errado .conta__sinal { color:var(--errado); }
 
 /* ---------- Mensagem de celular fictícia ---------- */
-.celular { max-width:360px; padding:14px 14px 18px; border-radius:2px; background:var(--campo); border:2px solid var(--borda); }
+.celular { max-width:360px; padding:14px 14px 18px; border-radius:24px; background:var(--campo); border:2px solid var(--borda); }
 .celular__de { display:flex; justify-content:space-between; gap:10px; padding:0 4px 10px; font-size:.9375rem; color:var(--tinta-2); }
-.celular__balao { max-width:92%; padding:12px 14px; border-radius:2px; background:var(--papel); line-height:1.4; }
+.celular__balao { max-width:92%; padding:12px 14px; border-radius:18px; background:var(--papel); line-height:1.4; }
 
 /* ---------- Linha do tempo dos 4 meses ---------- */
 .meses { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
 .meses li { display:grid; justify-items:center; align-content:start; text-align:center; font-size:.9375rem; line-height:1.3; }
 .meses .cofre { width:min(100%,104px); }
 .meses__chao { width:calc(100% + 8px); height:5px; margin-bottom:8px; background:var(--chao); }
-.meses li:first-child .meses__chao { border-radius:2px; } .meses li:last-child .meses__chao { border-radius:2px; }
+.meses li:first-child .meses__chao { border-radius:9px 0 0 9px; } .meses li:last-child .meses__chao { border-radius:0 9px 9px 0; }
 .meses .falta { color:var(--tinta-2); } .meses .falta .cofre { opacity:.32; filter:grayscale(1); }
 
 .extrato { display:grid; gap:0; }
@@ -174,7 +174,7 @@ button,input { font:inherit; color:inherit; }
 .codigo__texto { font:800 clamp(1.625rem,1.1rem + 2.4vw,2.25rem)/1.2 var(--titulo); letter-spacing:.04em; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; }
 
 /* ---------- Modal (use <dialog class="modal"> e showModal()) ---------- */
-.modal { width:min(calc(100% - 32px),420px); padding:24px 20px 20px; border:0; border-radius:2px; background:var(--papel); color:var(--tinta); }
+.modal { width:min(calc(100% - 32px),420px); padding:24px 20px 20px; border:0; border-radius:24px; background:var(--papel); color:var(--tinta); }
 .modal::backdrop { background:var(--veu); }
 .modal[open] { animation:abre .2s var(--sai); }
 .modal h2 { font-size:min(2rem,11vw); }
@@ -267,7 +267,7 @@ a.botao { color:var(--tinta); }
 .exemplo { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
 .exemplo__barras { display:grid; gap:10px; margin-top:4px; }
 .exemplo__linha { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; line-height:1.3; }
-.exemplo__barra { flex:0 0 100%; display:flex; height:20px; background:var(--campo); border-radius:2px; overflow:hidden; }
+.exemplo__barra { flex:0 0 100%; display:flex; height:20px; background:var(--campo); border-radius:9px; overflow:hidden; }
 .cor-azul { background:var(--azul-texto); } .cor-extra { background:var(--extra); } .cor-fixo { background:var(--borda); } .cor-moeda { background:var(--moeda); }
 .aprenderam { font-size:1.1875rem; line-height:1.4; }
 
@@ -294,7 +294,7 @@ a.botao { color:var(--tinta); }
 .idades li { display:grid; grid-template-columns:minmax(0,1fr); gap:8px 28px; padding:18px 20px; border:2px solid var(--linha); border-radius:var(--raio); }
 .idades h3 { font:800 1.25rem/1.25 var(--titulo); }
 .idades__bncc { font-size:.9375rem; line-height:1.45; }
-.etiqueta { display:inline-block; margin-top:6px; padding:3px 10px; border:1.5px solid var(--borda); border-radius:2px; font-size:.9375rem; line-height:1.4; }
+.etiqueta { display:inline-block; margin-top:6px; padding:3px 10px; border:1.5px solid var(--borda); border-radius:999px; font-size:.9375rem; line-height:1.4; }
 .idades .idades__pronto { background:var(--azul); border-color:var(--azul); color:#fff; }
 .idades__pronto .etiqueta { background:var(--moeda); border-color:var(--moeda); color:#1A2040; font-weight:700; }
 .precisa { list-style:disc; padding-left:1.2em; display:grid; gap:6px; }
@@ -315,4 +315,6 @@ h1,h2{font-weight:640;letter-spacing:-.012em}
 html{color-scheme:light}
 
 /* traço de gravura sobre as ilustrações */
-.palco::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 3.2px,var(--parede) 3.2px 4.6px);opacity:.8}
+
+.botao:not(.botao--principal):not(.botao--texto),.opcao__corpo,.forma__corpo,.idades li,.celular { border-width:1.5px; border-color:#C6D5C9; }
+.botao--principal { background:var(--azul); border-color:var(--azul); }

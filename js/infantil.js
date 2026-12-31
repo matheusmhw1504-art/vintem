@@ -3,7 +3,7 @@
   'use strict';
   const V = window.V, { h, botao, doTema, guardar } = V;
   const PARTES = [['historia', 'História'], ['brincar', 'Brincar'], ['fora', 'Fora da tela'], ['conversar', 'Conversar']];
-  const fig = (id, alt) => h('img', { src: `img/m-${id}.webp`, alt: alt || '', width: 320, height: 320, decoding: 'async' });
+  const fig = (id, alt) => h('img', { src: `img/im-${id}.webp`, alt: alt || '', width: 320, height: 320, decoding: 'async' });
   const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pula(el) { if (!parado() && el.animate) el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); }
   const diz = () => h('p.inf__diz', { role: 'status' });

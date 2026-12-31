@@ -22,8 +22,11 @@
   V.link = (href, txt, cls, id) => h('a.botao' + (cls || ''), { href, id }, txt);
   V.ROSTOS = { tina: 'Tina', bia: 'Bia', caio: 'Caio', quinho: 'Quinho' };
   V.rosto = (q) => h('img.rosto', { src: `img/p-${q}.webp`, alt: '', width: 300, height: 300, decoding: 'async' });
-  V.mini = (id) => h('img.mini', { src: `img/p-${id}.webp`, alt: '', width: 300, height: 300, loading: 'lazy', decoding: 'async' });
-  V.foto = (id, cls) => h('img.foto' + (cls || ''), { src: `img/${id}.webp`, alt: '', width: 640, height: 640, decoding: 'async' });
+  // Educação infantil tem figuras próprias, de massinha.
+  const deInf = (id) => { const m = V.meta(id); return m && m.etapa === 'inf' ? 'i' : ''; }, crianca = () => V.S.papel === 'aluno' && V.S.etapa === 'inf';
+  V.bicho = (id, cls) => h('img.bicho' + (cls || ''), { src: `img/b-${id}.webp`, alt: '', width: 360, height: 360, decoding: 'async', draggable: 'false' });
+  V.mini = (id) => V.ROSTOS[id] && crianca() ? V.bicho(id, '.mini') : h('img.mini', { src: `img/${deInf(id)}p-${id}.webp`, alt: '', width: 300, height: 300, loading: 'lazy', decoding: 'async' });
+  V.foto = (id, cls) => h('img.foto' + (cls || ''), { src: `img/${deInf(id) ? 'i-' : ''}${id}.webp`, alt: '', width: 640, height: 640, decoding: 'async' });
   V.abre = (t, p, ...mais) => h('div.abre', null, h('h1', { id: 'titulo', tabindex: '-1' }, t), p ? h('p', null, p) : null, mais);
   V.plural = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
   V.NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'];
@@ -56,8 +59,11 @@
 
   const agendaInicial = () => [['2a', 'credito', 1, '07:30'], ['9a', 'negocio', 1, '10:00'], ['7b', 'troca', 2, '08:20'], ['4a', 'esperar', 3, '09:10'], ['p2', 'agua', 4, '14:00']].map(([turma, tema, n, hora], k) => ({ k: k + 1, turma, tema, dia: V.daqui(n), hora, feita: false, nota: '' }));
 
+  // Duas perguntas inventadas, para mostrar ao professor como chegam.
+  const DUVIDAS = [{ k: 'ex1', ex: true, etapa: 'medio', turma: '2a', nome: '', tema: 'investimentos', txt: 'Por que a ação precisa subir 100% se ela caiu só 50%?' }, { k: 'ex2', ex: true, etapa: 'f89', turma: '9a', nome: '', tema: 'parcelas', txt: 'Se a parcela cabe na mesada, por que não vale a pena?' }];
+
   /* ---------- Estado: só neste aparelho ---------- */
-  const novo = () => ({ papel: null, etapa: null, temas: {}, treino: {}, diag: {}, tarefas: tarefasIniciais(), codigos: {}, revistos: {}, rasc: {}, ult: null, minhas: [], agenda: agendaInicial(), exemplo: true, vinculo: null, seq: 0 });
+  const novo = () => ({ papel: null, etapa: null, temas: {}, treino: {}, diag: {}, tarefas: tarefasIniciais(), codigos: {}, revistos: {}, rasc: {}, ult: null, duvidas: DUVIDAS.map((d) => ({ ...d, em: V.hoje() })), respostas: {}, invest: { r: [], carteira: null, conta: null }, minhas: [], agenda: agendaInicial(), exemplo: true, vinculo: null, seq: 0 });
   const zero = V.zero = () => ({ passo: 0, max: 0, q: 0, resp: [null, null, null, null], fim: [false, false, false, false], dec: null, txt: '', desafio: false, prat: null, mexeu: false });
   V.S = { minhas: [], exemplo: true };
   const meta = V.meta = (id) => V.metas.find((t) => t.id === id);
@@ -76,6 +82,10 @@
     if (inteiro(x.seq, 0, 999999)) s.seq = x.seq; if (x.modo === 'respostas') s.modo = x.modo; s.exemplo = x.exemplo !== false; s.minhas = V.lerTurmas(x.minhas); { const v = x.vinculo, t = v && s.minhas.find((y) => y.id === v.turma); if (t && t.alunos.some((a) => a.k === v.aluno)) s.vinculo = { turma: t.id, aluno: v.aluno }; }
     const vale = [...s.minhas, ...EXEMPLO].map((t) => t.id), data = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
     if (Array.isArray(x.agenda)) s.agenda = x.agenda.filter((t) => t && meta(t.tema) && vale.includes(t.turma) && data(t.dia)).slice(0, 400).map((t, k) => ({ k: k + 1, turma: t.turma, tema: t.tema, dia: t.dia, hora: /^\d\d:\d\d$/.test(t.hora) ? t.hora : '', feita: t.feita === true, nota: typeof t.nota === 'string' ? t.nota.slice(0, 600) : '' }));
+    const chaveD = (k) => typeof k === 'string' && /^(ex\d|d[a-z0-9]{6,12})$/.test(k), curto = (z, n) => typeof z === 'string' ? z.slice(0, n) : '';
+    if (Array.isArray(x.duvidas)) s.duvidas = x.duvidas.filter((d) => d && chaveD(d.k) && V.et(d.etapa) && vale.includes(d.turma) && curto(d.txt, 400).trim()).slice(-62).map((d) => ({ k: d.k, ...(d.ex === true ? { ex: true } : {}), txt: curto(d.txt, 400), etapa: d.etapa, turma: d.turma, nome: curto(d.nome, 40), tema: meta(d.tema) ? d.tema : '', em: data(d.em) ? d.em : '' }));
+    for (const k of Object.keys(x.respostas || {}).slice(0, 80)) if (chaveD(k) && curto(x.respostas[k], 400).trim()) s.respostas[k] = curto(x.respostas[k], 400);
+    { const v = x.invest, nums = (o, ks) => o && typeof o === 'object' && ks.every((k) => Number.isFinite(o[k])) ? Object.fromEntries(ks.map((k) => [k, o[k]])) : null; if (v && typeof v === 'object') s.invest = { r: Array.isArray(v.r) ? v.r.slice(0, 12).map((n) => inteiro(n, 0, 3) ? n : null) : [], carteira: nums(v.carteira, ['c', 'x', 'f', 'ano']), conta: nums(v.conta, ['r', 'g', 'j', 'm', 'b']), tipo: v.tipo === 'etfs' ? 'etfs' : 'empresas', desafio: v.desafio === true, desafio2: v.desafio2 === true }; }
     s.ult = C.acessos[x.papel] ? x.papel : C.acessos[x.ult] ? x.ult : null;
     for (const t of EXEMPLO) { const c = x.codigos && x.codigos[t.id]; if (typeof c === 'string') s.codigos[t.id] = c.slice(0, 5000); }
     for (const k of Object.keys(x.revistos || {}).slice(0, 900)) if (/^[a-z]+:q?\d$/.test(k) && meta(k.split(':')[0])) s.revistos[k] = 1;
@@ -107,7 +117,7 @@
   let espera = 0;
   V.guardar = () => { clearTimeout(espera); espera = setTimeout(grava, 250); };
   // Cada área grava só o que é dela. Assim, aluno e professor podem ficar abertos em duas abas sem um apagar o outro.
-  const DONO = { aluno: ['temas', 'treino', 'diag', 'etapa', 'vinculo', 'revistos', 'rasc'], professor: ['minhas', 'agenda', 'tarefas', 'exemplo', 'codigos', 'modo', 'aulasEt', 'seq'], escola: [] };
+  const DONO = { aluno: ['temas', 'treino', 'diag', 'etapa', 'vinculo', 'revistos', 'rasc', 'invest', 'duvidas'], professor: ['minhas', 'agenda', 'tarefas', 'exemplo', 'codigos', 'modo', 'aulasEt', 'seq', 'respostas'], escola: [] };
   const lido = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
   const feito = (t, d) => t.etapa === 'inf' ? d.max >= 4 : d.fim.every(Boolean) && d.dec !== null;
   // O que o aluno conclui entra no registro dele na turma. O que o professor já lançou não é trocado.
@@ -139,7 +149,7 @@
   const pedidos = {};
   const script = (src) => pedidos[src] || (pedidos[src] = new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete pedidos[src]; s.remove(); erro(new Error(src)); }; document.head.append(s); }));
   const folha = (href) => pedidos[href] || (pedidos[href] = new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = () => { delete pedidos[href]; l.remove(); ok(); }; document.head.append(l); }));
-  V.modulo = (l) => Promise.all([...l.map((m) => script(`js/${m}.js`)), l.includes('dados') ? folha('painel.css') : null]);
+  V.modulo = (l) => Promise.all([...l.map((m) => script(`js/${m}.js`)), l.includes('dados') ? folha('painel.css') : null, l.includes('investir') ? folha('investir.css') : null, l.includes('ajuda') ? folha('ajuda.css') : null]);
   V.porques = (l) => Promise.all(l.map((e) => script(`js/a-${e}.js`))); // o que o aluno aprende, só na área do professor
   V.precisa = (l) => Promise.all(l.map((e) => script(`js/c-${e}.js`)));
 
@@ -147,19 +157,27 @@
   V.LOGO = '<svg viewBox="0 0 200 64" aria-hidden="true"><path d="M7.2 29.1Q5.2 25.6 9.2 25.6L14.4 25.6Q17.6 25.6 19.3 28.3L29.7 44.7Q30.8 46.4 31.6 44.6L47.6 7.7Q49.2 4.0 53.2 4.0L58.0 4.0Q62.0 4.0 60.4 7.7L38.5 56.5Q36.4 61.2 31.2 61.2L30.4 61.2Q25.2 61.2 22.7 56.7Z"/><circle cx="11.6" cy="12.8" r="9.2"/><path transform="translate(59 0)" d="M2.2 61.2L2.2 37.6L10.4 37.6L10.4 61.2ZM6.3 35.3Q4.1 35.3 3.0 34.4Q1.9 33.5 1.9 32.0Q1.9 30.3 3.1 29.5Q4.3 28.7 6.3 28.7Q8.4 28.7 9.6 29.6Q10.7 30.5 10.7 32.0Q10.7 33.7 9.5 34.5Q8.3 35.3 6.3 35.3ZM15.0 61.2L15.0 37.6L22.9 37.6L23.2 41.5L23.6 41.5Q24.7 39.4 26.9 38.3Q29.1 37.2 31.6 37.2Q33.8 37.2 35.5 37.7Q37.3 38.3 38.6 39.5Q39.9 40.8 40.6 42.8Q41.3 44.9 41.3 47.9L41.3 61.2L33.1 61.2L33.1 49.4Q33.1 47.5 32.7 46.2Q32.3 44.9 31.3 44.2Q30.3 43.5 28.6 43.5Q26.9 43.5 25.7 44.2Q24.5 45.0 23.9 46.2Q23.2 47.5 23.2 49.0L23.2 61.2ZM54.2 61.2Q51.0 61.2 49.4 59.6Q47.9 58.0 47.9 54.8L47.9 43.9L43.7 43.9L43.7 37.6L47.9 37.6L47.9 31.8L55.9 30.4L55.9 37.6L61.3 37.6L61.3 43.9L55.9 43.9L55.9 52.6Q55.9 53.6 56.4 54.0Q57.0 54.4 57.8 54.4L61.3 54.4L61.3 61.2ZM77.4 61.6Q73.1 61.6 70.0 60.1Q67.0 58.6 65.4 55.9Q63.8 53.2 63.8 49.6Q63.8 45.7 65.4 42.9Q67.1 40.2 70.2 38.7Q73.3 37.2 77.4 37.2Q82.1 37.2 85.2 39.0Q88.3 40.8 89.7 43.9Q91.1 47.1 90.7 51.3L72.2 51.3Q72.3 52.8 72.9 53.8Q73.6 54.8 74.9 55.3Q76.1 55.8 77.7 55.8Q79.5 55.8 80.8 55.2Q82.1 54.6 82.5 53.6L90.5 53.6Q90.0 56.1 88.3 57.9Q86.5 59.7 83.7 60.7Q80.9 61.6 77.4 61.6ZM72.1 47.3L71.7 46.8L82.9 46.8L82.5 47.3Q82.5 45.8 81.9 44.8Q81.3 43.8 80.2 43.3Q79.0 42.8 77.4 42.8Q75.8 42.8 74.6 43.3Q73.4 43.9 72.8 44.9Q72.1 45.9 72.1 47.3ZM74.3 35.0L77.0 28.6L84.8 28.6L80.1 35.0ZM94.2 61.2L94.2 37.6L102.0 37.6L102.4 41.4L102.7 41.4Q103.8 39.4 105.8 38.3Q107.9 37.2 110.5 37.2Q113.3 37.2 115.4 38.4Q117.5 39.6 118.5 42.2L118.9 42.2Q120.2 39.6 122.4 38.4Q124.6 37.2 127.5 37.2Q130.3 37.2 132.4 38.3Q134.5 39.4 135.6 41.8Q136.8 44.1 136.8 47.9L136.8 61.2L128.6 61.2L128.6 49.1Q128.6 47.4 128.2 46.1Q127.8 44.8 126.9 44.1Q126.0 43.5 124.4 43.5Q122.9 43.5 121.8 44.2Q120.7 44.9 120.1 46.0Q119.5 47.2 119.5 48.7L119.5 61.2L111.4 61.2L111.4 49.1Q111.4 47.4 111.0 46.1Q110.6 44.8 109.7 44.1Q108.8 43.5 107.2 43.5Q105.7 43.5 104.6 44.2Q103.5 44.9 102.9 46.1Q102.4 47.2 102.4 48.7L102.4 61.2Z"/></svg>';
   V.marca = (href) => { const a = h('a.marca', { href, id: 'marca', 'aria-label': 'Vintém, página inicial' }); a.innerHTML = V.LOGO; return a; };
   const MENU = {
-    aluno: [['inicio', 'Início', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['trilha', 'Trilha', 'M3 20v-5h6v-5h6V5h6v15z'], ['treinar', 'Treinar', 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3'], ['caderno', 'Caderno', 'M6 3h13v18H6zM6 8H4M6 12H4M6 16H4M10 8h6M10 12h6']],
+    aluno: [['inicio', 'Início', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['trilha', 'Trilha', 'M3 20v-5h6v-5h6V5h6v15z'], ['treinar', 'Treinar', 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3'], ['investir', 'Investir', 'M3 17l6-6 4 4 8-9M15 6h6v6'], ['calcular', 'Calcular', 'M5 3h14v18H5zM8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0'], ['caderno', 'Caderno', 'M6 3h13v18H6zM6 8H4M6 12H4M6 16H4M10 8h6M10 12h6'], ['brincar', 'Brincar', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14c1 2 2.500 3 4 3s3-1 4-3M9 9v1M15 9v1'], ['historias', 'Histórias', 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14']],
     professor: [['prof', 'Painel', 'M4 20V10M10 20V4M16 20v-7M22 20H2'], ['agenda', 'Agenda', 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5'], ['turmas', 'Turmas', 'M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-4 3-6 6-6s6 2 6 6M16 11a3 3 0 1 0 0-6M17 14c3 0 5 2 5 5'], ['aulas', 'Aulas', 'M3 5h18v11H3zM12 16v4M8 20h8'], ['tarefas', 'Tarefas', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3']],
     escola: [['escola', 'Visão geral', 'M4 20V10M10 20V4M16 20v-7M22 20H2'], ['conteudo', 'Conteúdo', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'], ['bncc', 'BNCC', 'M4 12l5 6L20 5']] };
+  // No menu das crianças, cada parte tem um bicho e uma cor.
+  const BICHO = { inicio: 'caracol', trilha: 'lagarta', brincar: 'polvo', historias: 'coruja' };
   V.casa = () => ({ aluno: V.S.etapa ? 'inicio' : 'ano', professor: 'prof', escola: 'escola' })[V.S.papel] || '';
   const PAI = { ano: 'inicio', treino: 'treinar', simular: 'treinar', projeto: 'trilha', turma: 'turmas', aluno: 'turmas', aula: 'aulas' };
+  // Dúvidas: o botão fica no cabeçalho em todas as telas de quem entrou. O painel só carrega no primeiro toque.
+  const semResposta = () => { const S = V.S; return S.papel === 'professor' ? S.duvidas.filter((d) => !S.respostas[d.k] && (!d.ex || S.exemplo) && V.TURMAS.some((t) => t.id === d.turma)).length : 0; };
+  V.avisoDuvidas = () => { const n = semResposta(), e = $('dv-n'); if (e) { e.textContent = n || ''; e.hidden = !n; } };
+  function duvidas(kids) {
+    const n = semResposta(), b = h('button.botao.duv', { type: 'button', id: 'duvidas', 'aria-haspopup': 'dialog', onclick: async () => { b.setAttribute('aria-busy', 'true'); try { await V.modulo(['ajuda']); await V.painelDuvidas(b); } catch (e) { console.error(e); b.lastChild.before('Sem conexão. '); setTimeout(() => V.desenhar(false), 2500); } b.removeAttribute('aria-busy'); } }, kids ? V.bicho('elefante') : h('span', { 'aria-hidden': 'true' }, '?'), kids ? h('b', null, 'Dúvidas') : 'Dúvidas', h('i', { id: 'dv-n', hidden: !n, 'aria-label': 'sem resposta' }, n ? String(n) : '')); return b;
+  }
   function topo(rota, tema) {
-    const el = $('topo'), S = V.S, p = S.papel, area = p && rota !== 'apresentacao' && rota !== 'entrar';
+    const kids = crianca() && !['ano', 'apresentacao', 'entrar'].includes(rota), el = $('topo'), S = V.S, p = S.papel, area = p && rota !== 'apresentacao' && rota !== 'entrar';
     el.className = 'topo' + (area ? ' topo--area' : rota === 'apresentacao' ? ' topo--site' : ' topo--entrar'); el.hidden = rota === 'aula';
-    const atual = tema ? { aluno: 'trilha', professor: 'aulas', escola: 'conteudo' }[p] : p === 'escola' && (rota === 'turma' || rota === 'aluno') ? 'escola' : p === 'professor' && rota === 'projeto' ? 'aulas' : PAI[rota] || rota;
-    const nav = area && rota !== 'ano' ? h('nav.menu', { 'aria-label': 'Principal' }, MENU[p].filter(([id]) => !(p === 'aluno' && S.etapa === 'inf' && (id === 'treinar' || id === 'caderno'))).map(([id, n, d]) => { const a = h('a', { href: '#' + id, id: 'nav-' + id, 'aria-current': atual === id ? 'page' : null }); a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; a.append(h('span', null, n)); return a; }))
+    const atual = tema ? { aluno: 'trilha', professor: 'aulas', escola: 'conteudo' }[p] : p === 'escola' && (rota === 'turma' || rota === 'aluno') ? 'escola' : p !== 'aluno' && rota === 'investir' ? (p === 'professor' ? 'aulas' : 'conteudo') : p === 'professor' && rota === 'projeto' ? 'aulas' : PAI[rota] || rota;
+    const nav = area && rota !== 'ano' ? h('nav.menu', { 'aria-label': 'Principal' }, MENU[p].filter(([id]) => !(p === 'aluno' && (S.etapa === 'inf' ? ['treinar', 'caderno', 'calcular'] : ['brincar', 'historias']).includes(id)) && !(id === 'investir' && S.etapa !== 'medio')).map(([id, n, d]) => { const a = h('a', { href: '#' + id, id: 'nav-' + id, 'aria-current': atual === id ? 'page' : null }); if (kids) { a.className = 'cor-' + id; a.append(V.bicho(BICHO[id])); } else a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; a.append(h('span', null, n)); return a; }))
       : rota === 'apresentacao' ? h('nav.menu', { 'aria-label': 'Principal' }, [['dentro', 'Experimentar'], ['temas', 'Temas'], ['prof', 'Professor'], ['escola', 'Escola']].map(([id, n]) => V.botao('ir-' + id, n, '', () => $(id).scrollIntoView({ behavior: 'auto' })))) : null;
     const quem = p === 'aluno' ? S.etapa && rota !== 'ano' ? h('a.conta-u__t', { href: '#ano', id: 'trocar-ano' }, h('b', null, V.turmaDe(S.etapa).minha ? V.turmaDe(S.etapa).nome : V.et(S.etapa).nome), h('i', null, 'Trocar')) : null : p ? h('span', null, h('b', null, C.acessos[p].nome)) : null;
-    el.replaceChildren(V.marca(area ? '#' + V.casa() : '#'), nav || h('span.menu'), area ? h('div.conta-u', null, quem, V.botao('sair', 'Sair', '.botao--texto', () => { V.gravar(); S.papel = null; V.prev = {}; V.guardar(); if (location.hash.length > 1) location.hash = ''; else V.desenhar(true); })) : rota === 'entrar' ? '' : V.link(p ? '#' + V.casa() : '#', p ? 'Abrir minha área' : 'Entrar', '.botao--entra', 'topo-entrar'));
+    el.replaceChildren(V.marca(area ? '#' + V.casa() : '#'), nav || h('span.menu'), area ? h('div.conta-u', null, quem, duvidas(kids), V.botao('sair', 'Sair', '.botao--texto', () => { V.gravar(); S.papel = null; V.prev = {}; V.guardar(); if (location.hash.length > 1) location.hash = ''; else V.desenhar(true); })) : rota === 'entrar' ? '' : V.link(p ? '#' + V.casa() : '#', p ? 'Abrir minha área' : 'Entrar', '.botao--entra', 'topo-entrar'));
   }
 
   /* ---------- Rotas: nome -> [módulos, papel, etapas de conteúdo] ---------- */
@@ -167,7 +185,7 @@
   const ROTAS = {
     entrar: [['entrar'], null], apresentacao: [['site', 'graficos', 'tema'], null, () => ['medio']],
     ano: [['aluno'], 'aluno'], inicio: [['aluno'], 'aluno'], trilha: [['aluno'], 'aluno'], treinar: [['aluno'], 'aluno'], projeto: [['aluno'], ['aluno', 'professor']],
-    caderno: [['aluno'], 'aluno', minha], treino: [['aluno'], 'aluno', minha], simular: [['aluno', 'graficos', 'tema'], 'aluno', minha],
+    caderno: [['aluno'], 'aluno', minha], treino: [['aluno'], 'aluno', minha], simular: [['aluno', 'graficos', 'tema'], 'aluno', minha], calcular: [['ajuda'], 'aluno'], brincar: [['ajuda', 'infantil'], 'aluno', minha], historias: [['ajuda'], 'aluno', minha], investir: [['graficos', 'tema', 'investir'], ['aluno', 'professor', 'escola']],
     prof: [['dados', 'painel'], 'professor', daTurma, true], agenda: [['dados', 'painel'], 'professor'], turmas: [['dados', 'prof', 'gestao'], 'professor'], turma: [['dados', 'prof', 'gestao'], ['professor', 'escola'], daTurma, true], aluno: [['dados', 'prof'], ['professor', 'escola'], daTurma, true], tarefas: [['dados', 'prof'], 'professor'],
     aulas: [['dados', 'prof'], 'professor', doId, true], aula: [['aula', 'graficos', 'tema', 'infantil'], 'professor', doId],
     escola: [['dados', 'painel', 'gestao', 'escola'], 'escola'], conteudo: [['dados', 'escola'], 'escola'], bncc: [['dados', 'escola'], 'escola'] };
@@ -179,16 +197,18 @@
     const podem = t ? null : ROTAS[r][1] && [].concat(ROTAS[r][1]);
     if ((t && !S.papel) || (podem && !podem.includes(S.papel))) { V.destino = location.hash.slice(1); if (podem && !podem.includes(V.quer)) V.quer = podem[0]; r = 'entrar'; t = null; a = []; }
     if (S.papel === 'aluno' && !t && r !== 'ano' && r !== 'apresentacao' && r !== 'entrar' && !S.etapa) r = 'ano';
-    if (S.papel === 'aluno' && S.etapa === 'inf' && ['treinar', 'treino', 'caderno', 'simular', 'projeto'].includes(r)) { r = 'inicio'; a = []; V.troca(r); }
+    if (S.papel === 'aluno' && S.etapa === 'inf' && ['treinar', 'treino', 'caderno', 'simular', 'projeto', 'calcular'].includes(r)) { r = 'inicio'; a = []; V.troca(r); }
+    if (S.papel === 'aluno' && S.etapa !== 'inf' && ['brincar', 'historias'].includes(r)) { r = 'inicio'; a = []; V.troca(r); }
+    if (S.papel === 'aluno' && r === 'investir' && S.etapa !== 'medio') { r = 'inicio'; a = []; V.troca(r); }
     if (r === 'simular' && !(meta(a[0]) && meta(a[0]).etapa === S.etapa)) { r = 'treinar'; a = []; V.troca(r); }
     if (t && S.papel === 'aluno') S.etapa = t.etapa;
     const [mods, , et, pq] = t ? [t.etapa === 'inf' ? ['infantil'] : ['graficos', 'tema'], , () => [t.etapa]] : ROTAS[r];
     document.body.setAttribute('aria-busy', 'true'); if (window.Carga) window.Carga.abre(); V.juntaTurmas();
     let tela;
-    try { await Promise.all([V.modulo(mods), V.precisa(et ? et(a) : []), pq ? V.porques(et(a)) : null]); if (eu !== vez) return; tela = t ? V.telas[t.etapa === 'inf' ? 'encontro' : 'tema'](V.tema(t.id), a[0]) : V.telas[r](...a); }
+    try { await Promise.all([V.modulo(mods), V.precisa(et ? et(a) : []), pq ? V.porques(et(a)) : null, (t ? t.etapa === 'inf' : crianca() && r !== 'apresentacao') ? folha('infantil.css') : null]); if (eu !== vez) return; tela = t ? V.telas[t.etapa === 'inf' ? 'encontro' : 'tema'](V.tema(t.id), a[0]) : V.telas[r](...a); }
     catch (e) { if (eu !== vez) return; console.error(e); tela = h('section.faixa', null, V.abre('Esta tela não carregou', 'Pode ter sido a internet.'), h('p', { style: { 'margin-top': '18px' } }, V.botao('tentar', 'Tentar de novo', '.botao--forte', () => V.desenhar(true)))); }
     document.body.removeAttribute('aria-busy'); if (window.Carga) window.Carga.fecha();
-    document.body.dataset.etapa = t ? t.etapa : S.papel === 'aluno' ? S.etapa || 'medio' : 'medio'; document.body.dataset.tela = t ? 'tema' : r; document.body.dataset.papel = S.papel || '';
+    document.body.dataset.etapa = t ? t.etapa : S.papel === 'aluno' ? S.etapa || 'medio' : 'medio'; document.body.dataset.tela = t ? 'tema' : r; document.body.dataset.papel = S.papel || ''; document.body.classList.toggle('crianca', !!S.papel && r !== 'aula' && (t ? t.etapa === 'inf' : crianca() && !['ano', 'apresentacao', 'entrar'].includes(r))); document.body.classList.toggle('crianca--menu', crianca() && document.body.classList.contains('crianca'));
     topo(r, t); $('conteudo').replaceChildren(tela); document.title = t ? `${t.titulo} | Vintém` : 'Vintém';
     if (focar) { window.scrollTo(0, 0); const x = $('titulo'); if (x) x.focus({ preventScroll: true }); }
     if (!focar && V.foco) { const x = $(V.foco); if (x) x.focus({ preventScroll: true }); } V.foco = null;
