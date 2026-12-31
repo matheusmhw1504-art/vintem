@@ -343,3 +343,10 @@ Object.assign(window.APOIO = window.APOIO || {}, {
     casa: { t: 'Detetive da cozinha', p: 'Com um adulto, escolha uma receita simples. Desenhe os ingredientes e marque um que ainda dá para trocar por outro.' },
     conversa: 'O que pode acontecer quando a gente vai ao mercado sem lista?' },
 });
+
+/* 1º ao 5º: palavras que abrem ao toque. */
+Object.assign(window.TOQUE = window.TOQUE || {}, {
+  troco: { 'diferença': 'O que sobra quando a gente tira um valor do outro.' },
+  trabalho: { 'agricultor': 'Quem planta e colhe a comida.', 'trigo': 'A planta que vira farinha.' },
+  notas: { 'centavos': 'Pedacinhos do real. 100 centavos formam R$ 1.' }
+});

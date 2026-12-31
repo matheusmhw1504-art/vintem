@@ -144,7 +144,7 @@
   const item = ([p, r, d, nome], tipo) => h('details.dv', null, h('summary', null, tipo ? h('i', null, tipo) : null, h('b', null, p)), h('div', null, h('p', null, r), d ? h('p', null, linkP(d, nome || `Abrir o tema ${meta(d).titulo}`)) : null));
   const destino = (id, k) => S().papel === 'professor' ? `aulas/${id}/aprende/${k + 1}` : id;
   const porques = (t) => (window.APRENDE[t.id] || []).map((x, k) => [x.t, x.porque, destino(t.id, k), S().papel === 'professor' ? 'Ver na preparação da aula' : null]);
-  const palavras = (t) => { const c = V.tema(t.id); return ((c && c.termos) || []).map(([a, b]) => [a, b, t.id]); };
+  const palavras = (t) => { const c = V.tema(t.id); return (c && c.termos ? V.palavras(c) : []).map(([a, b]) => [a, b, t.id]); };
 
   // Perguntas que o aluno manda e o professor responde. Nesta demonstração, os dois usam o mesmo aparelho.
   function recado(t) {

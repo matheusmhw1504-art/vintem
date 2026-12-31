@@ -29,3 +29,11 @@
 .ativos,.anosb,.passos-i,.iv-aula{background:#fff;border:0;border-radius:var(--r);padding:6px 20px}.ativos>:last-child,.anosb>:last-child,.passos-i>:last-child,.iv-aula>:last-child{border-bottom:0}.ativo__b{background:linear-gradient(#b7c8bb,#b7c8bb) center/1.5px 100% no-repeat}.ativo__b u{border-radius:0 7px 7px 0}.ativo__b u.menos{border-radius:7px 0 0 7px}
 .ativo__r{border:0;border-radius:var(--r-m);background:#fbe5e0}.lendo,.contos,.regras{gap:16px}.lendo>div,.contos article,.regras article{border:0;border-radius:var(--r);background:#fff;padding:22px 24px}
 .iv-lei{border:0;border-radius:var(--r);background:#fbeadf;padding:22px 24px}.iv-eco{border-radius:var(--r);background:#dfebdd}.iv-vivo .tradingview-widget-container{border:0;border-radius:var(--r);background:#fff;padding:14px;overflow:hidden}
+
+/* Regras: a conta em três perguntas */
+.conta3{margin-top:20px;display:grid;gap:16px;max-width:1100px}.conta3>ol{display:grid;gap:16px;counter-reset:q}.conta3>ol>li{counter-increment:q;background:#fff;border-radius:var(--r);padding:26px 28px;display:grid;gap:18px 48px}
+.conta3__t{position:relative;padding-left:52px}.conta3__t::before{content:counter(q);position:absolute;left:0;top:-2px;width:36px;height:36px;border-radius:50%;background:var(--verde);color:#fff;font:640 19px/36px var(--titulo);text-align:center}
+.conta3 h3{font:640 22px/1.2 var(--titulo)}.conta3__t p{margin-top:6px;color:var(--suave);max-width:38ch}.conta3__c{display:grid;gap:14px;align-content:start}.conta3__c .barra{height:14px;background:var(--trilho,#c3d5c8)}.conta3__c .barra i{display:block;height:100%;background:var(--verde);border-radius:999px}
+.conta3__r{background:var(--folha);border-radius:var(--r-m);padding:12px 16px;font-size:17px}.conta3__fim{background:#dfebdd;border-radius:var(--r);padding:26px 28px}.conta3__fim .pilha{margin-top:14px;height:72px}.conta3__licao{margin-top:18px;font:560 20px/1.4 var(--titulo);max-width:60ch}.conta3>.botao--texto{justify-self:start}
+@media(min-width:900px){.conta3>ol>li{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
+@media(max-width:600px){.conta3>ol>li,.conta3__fim{padding:20px 18px}.conta3 .ctl__r{font-size:15px}.conta3__licao{font-size:18px}.conta3__fim .pilha__l{grid-template-columns:1fr 1fr}}

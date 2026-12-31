@@ -102,3 +102,4 @@ Object.assign(window.APOIO = window.APOIO || {}, {
     casa: { t: 'Patrulha do desliga', p: 'Com um adulto, dê uma volta pela casa. Se achar uma luz acesa sem uso, avise ou apague.' },
     conversa: 'De onde vem a água que sai da torneira?' },
 });
+

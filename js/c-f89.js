@@ -454,3 +454,23 @@ energia: {
   casa: { t: 'Leitor de etiquetas', p: 'Ache a potência em watts de um aparelho, na etiqueta, na embalagem ou na internet. Calcule quanto ele consome em 2 horas.' },
   conversa: 'O que gasta mais: um aparelho forte por pouco tempo ou um fraco o dia inteiro?' },
 });
+
+/* 8º e 9º: perguntas da prática e palavras que abrem ao toque. */
+(() => {
+  const { R, R0, P } = window.Fmt, T = (id) => window.TEMAS.find((t) => t.id === id);
+  T('parcelas').pratica.passos = [
+    { t: 'Quanto custa à vista?', ids: ['p', 'd'], diz: (v) => { const x = v.p * v.d / 100; return [`${P(v.d, 0)} de ${R0(v.p)} são ${R(x)} de desconto.`, `À vista: ${R(v.p - x)}.`]; } },
+    { t: 'Quanto custa parcelado?', ids: ['n', 'q'], diz: (v) => [`${v.n} × ${R0(v.q)}.`, `Parcelado: ${R0(v.n * v.q)}.`] }];
+  T('negocio').pratica.passos = [
+    { t: 'Quanto sobra em cada brigadeiro?', ids: ['p', 'c'], diz: (v) => { const x = v.p - v.c; return [`${R(v.p)} do preço menos ${R(v.c)} de ingredientes.`, x > 0 ? `Cada um deixa ${R(x)}.` : x === 0 ? 'Não sobra nada.' : `Cada um dá ${R(-x)} de prejuízo.`]; } },
+    { t: 'Quanto custa a barraca?', ids: ['b'], diz: (v) => v.b ? [`${R0(v.b)}, vendendo muito ou pouco.`, 'As vendas precisam pagar esse valor.'] : ['Nada.', 'O que sobra em cada um já é lucro.'] },
+    { t: 'Quantos vocês venderam?', ids: ['n'], diz: (v) => { const x = (v.p - v.c) * v.n, l = x - v.b; return [`${v.n} × ${R(v.p - v.c).replace('-', '−')} dão ${R(x).replace('-', '−')}.`, l > 0 ? `Tirando a barraca, sobram ${R(l)}.` : l === 0 ? 'Dá certinho para pagar a barraca.' : `Faltam ${R(-l)} para pagar os custos.`]; } }];
+  Object.assign(window.TOQUE = window.TOQUE || {}, {
+    parcelas: { 'incide': 'O desconto é calculado em cima desse preço.' },
+    tempo: { 'inflação': 'O aumento geral dos preços.', 'aplicação': 'Dinheiro deixado para render.' },
+    anuncio: { 'frete': 'O preço da entrega.', 'Código de Defesa do Consumidor': 'A lei que protege quem compra.' },
+    jogos: { 'centésima': 'A de número 100.' },
+    pix: { 'fatura': 'A conta do mês do cartão de crédito.', 'vencimento': 'O último dia para pagar sem atraso.', 'tarifa': 'Um valor que o banco cobra por um serviço.', 'pessoa física': 'Uma pessoa comum, e não uma empresa.', 'conteste': 'Avise o banco de que houve golpe e peça análise.', 'Chave': 'O apelido da conta no Pix, como e-mail, celular ou CPF.', 'Banco Central': 'O órgão que cuida do dinheiro do país e fiscaliza os bancos.' },
+    energia: { 'quilowatts': 'Mil watts.', 'kWh': 'A energia que um aparelho de 1.000 W usa em uma hora.' }
+  });
+})();

@@ -438,3 +438,89 @@ html:has(body[data-papel=aluno]),html:has(body[data-papel=professor]),html:has(b
 .inicio__b h2+.caminho,.inicio__b .caminho+.atalhos{margin-top:12px}.casos{gap:10px}.iv-q>.lead{margin-bottom:14px}
 .quadro{background:var(--papel)}
 .campo__s .botao--texto{right:14px;top:50%;bottom:auto;transform:translateY(calc(-50% + 2px))}
+
+
+/* ==== O menu com a turma de cada etapa. A forma é a mesma; a cor e o tom mudam com a idade. ==== */
+:is(.com-turma,.em-aula){--faixa:#0b4a3e;--c1:#cfe2d3;--c2:#cfe2d3;--c3:#cfe2d3;--c4:#cfe2d3;--c5:#cfe2d3;--c6:#cfe2d3;--claro:#dfebdd}
+:is(.com-turma,.em-aula)[data-etapa=f15]{--faixa:#18803f;--fundo:#effaea;--c1:#ffb98a;--c2:#d6c6f7;--c3:#ffd75e;--c5:#a5dcf7;--c6:#c5ea84;--claro:#d3f0bd}
+:is(.com-turma,.em-aula)[data-etapa=f67]{--faixa:#a8440f;--fundo:#fff7ea;--c1:#ffd36e;--c2:#ffbf9b;--c3:#b5dbff;--c5:#a8e2c6;--c6:#ffc9c2;--claro:#ffe8bd}
+:is(.com-turma,.em-aula)[data-etapa=f89]{--faixa:#45358c;--fundo:#f6f4fd;--c1:#ffc48f;--c2:#a6e0c4;--c3:#ffe07a;--c5:#d3c6fb;--c6:#a9d6fb;--claro:#e4defa}
+.com-turma .menu .cor-inicio{--c:var(--c1)}.com-turma .menu .cor-trilha{--c:var(--c2)}.com-turma .menu .cor-treinar{--c:var(--c3)}.com-turma .menu .cor-investir{--c:var(--c4)}.com-turma .menu .cor-calcular{--c:var(--c5)}.com-turma .menu .cor-caderno{--c:var(--c6)}
+.com-turma .boneco{display:block;overflow:hidden;pointer-events:none}.com-turma .boneco img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;transition:transform 180ms var(--sai);transform-origin:50% 100%}
+.com-turma .topo--area{background:var(--faixa);border-bottom:0}.com-turma .marca svg{fill:#fff}.com-turma .marca circle{fill:#ffb37f}
+.com-turma .conta-u,.com-turma .conta-u__t,.com-turma .conta-u__t b,.com-turma .conta-u__t i,.com-turma #sair{color:#fff}.com-turma #sair:hover:enabled{color:#ffe3cf}.com-turma .topo--area :focus-visible{outline-color:#fff}
+.com-turma .duv.botao{background:#fff;color:var(--tinta);padding:0 18px 0 6px;gap:4px;overflow:visible;font-weight:660}.com-turma .duv.botao:hover:enabled{background:var(--claro)}
+.com-turma .duv .boneco{width:62px;height:64px;margin-top:-20px;border-radius:0 0 22px 22px;background:none}.com-turma .destaque,.com-turma .proj{background:var(--claro)}
+@media(min-width:761px){
+.com-turma{--topo:112px}.com-turma .topo--area{min-height:112px;align-items:end;padding-bottom:0}.com-turma .marca,.com-turma .conta-u{align-self:center}.com-turma .duv.botao{min-height:50px}
+.com-turma .topo--area .menu{align-self:end;align-items:end;gap:8px}
+.com-turma .topo--area .menu a{flex-direction:column;justify-content:end;gap:0;width:104px;min-height:76px;padding:0 4px;border-radius:22px 22px 0 0;background:var(--c)!important;color:var(--tinta);font-size:15.5px;font-weight:660;line-height:1}
+.com-turma .topo--area .menu a .boneco{width:92px;height:76px;margin-top:-20px}.com-turma .topo--area .menu a>span:last-child{padding:7px 0 9px}
+.com-turma .topo--area .menu a[aria-current]{background:var(--fundo)!important;color:var(--tinta);min-height:84px}
+}
+@media(min-width:761px) and (hover:hover) and (pointer:fine){.com-turma .topo--area .menu a:hover{background:var(--c)!important}.com-turma .topo--area .menu a[aria-current]:hover{background:var(--fundo)!important}.com-turma .menu a:not([aria-current]):hover .boneco img{transform:translateY(-3px) scale(1.05)}}
+.com-turma .menu a:active .boneco img{transform:scale(.96)}
+@media(max-width:1180px) and (min-width:761px){.com-turma .topo--area .menu{gap:5px}.com-turma .topo--area .menu a{width:84px;padding:0 2px}.com-turma .topo--area .menu a .boneco{width:80px;height:68px}.com-turma .conta-u__t{display:none}}
+@media(max-width:900px) and (min-width:761px){.com-turma .topo--area{gap:0 10px}.com-turma .topo--area .menu{gap:3px}.com-turma .topo--area .menu a{width:74px;font-size:14.5px}.com-turma .topo--area .menu a .boneco{width:72px;height:62px}.com-turma .marca svg{height:24px}.com-turma .duv.botao{font-size:0;padding:0 8px;gap:0}}
+@media(max-width:760px){
+.com-turma .duv.botao{min-height:44px}.com-turma .duv .boneco{width:46px;height:46px;margin-top:-6px;border-radius:0 0 18px 18px}
+.com-turma .topo--area .menu{align-items:end}.com-turma .topo--area .menu a{padding-top:0;justify-content:end;gap:0;min-height:66px}
+.com-turma .topo--area .menu a .boneco{width:58px;height:46px;margin:-8px auto 0;border-radius:0 0 16px 16px}.com-turma .topo--area .menu a .boneco img{width:78px;margin-left:-10px}
+.com-turma .topo--area .menu a>span:last-child{padding:3px 0 2px}.com-turma .topo--area .menu a[aria-current]{color:var(--faixa)}.com-turma .topo--area .menu a[aria-current] .boneco{position:relative;background:linear-gradient(var(--c),var(--c)) 50% 100%/100% 38px no-repeat}
+}
+@media(prefers-reduced-motion:no-preference){.com-turma .menu a[aria-current] .boneco img{animation:chega 360ms var(--sai)}@keyframes chega{from{transform:translateY(16%)}to{transform:none}}}
+@media(prefers-reduced-motion:reduce){.com-turma .boneco img{transition:none}}
+/* Notebook de tela baixa: o menu ocupa menos altura */
+@media(min-width:761px) and (max-height:800px){.com-turma{--topo:92px}.com-turma .topo--area{min-height:92px}.com-turma .topo--area .menu a{min-height:60px}.com-turma .topo--area .menu a[aria-current]{min-height:66px}.com-turma .topo--area .menu a .boneco{height:60px;width:80px;margin-top:-22px}.com-turma .topo--area .menu a>span:last-child{padding:6px 0 8px}}
+
+/* ==== Os personagens acompanham o aluno: ficam no canto da questão, explicam o engano e comemoram o acerto. ==== */
+.guia{--b:#fff;display:flex;align-items:flex-end;gap:14px}.guia__f{display:block;flex:none;width:104px;height:auto;user-select:none;-webkit-user-drag:none}
+.guia__b{position:relative;flex:1;min-width:0;background:var(--b);border-radius:22px;padding:14px 18px 16px;margin-bottom:12px}.guia__n{display:block;font:640 16px/1.3 var(--titulo);color:var(--suave)}.guia__b p{margin-top:3px}
+.guia__b::after{content:"";position:absolute;background:var(--b);width:18px;height:18px;border-radius:4px;transform:rotate(45deg)}
+.guia .volta-ok,.guia .volta-erro{background:none;border:0;border-radius:0;padding:0;margin:3px 0 0}.guia .volta-ok::before,.guia .volta-erro::before{content:none}.guia .volta-erro+.volta-ok{margin-top:10px;padding-top:10px;border-top:1px solid rgba(20,33,30,.13)}
+.volta .guia--p{--b:#fdebe2}.volta .guia--f{--b:#dcefdf}
+/* No celular e no tablet, o balão vem em cima e o personagem embaixo dele */
+.volta>.guia{flex-direction:row-reverse;gap:10px;margin-top:14px}.volta>.guia .guia__b{margin-bottom:18px}.volta>.guia .guia__b::after{left:-7px;bottom:22px}.volta>.guia .guia__f{width:92px;margin-left:-8px}
+@media(min-width:1000px){
+.corpo--guia{display:grid;grid-template-columns:minmax(0,760px) minmax(280px,340px);column-gap:clamp(36px,5vw,80px);max-width:1280px;justify-content:center;align-content:start}
+.corpo--guia>*{grid-column:1}.corpo--guia>.volta{grid-column:2;grid-row:1/span 3;align-self:end;position:sticky;bottom:96px;margin:0;z-index:1}.corpo--guia>.rodape{grid-column:1/-1}
+.volta>.guia{display:flex;flex-direction:column;align-items:flex-end;gap:0;margin:0}.volta>.guia .guia__b{flex:none;width:100%;margin-bottom:14px}.volta>.guia .guia__b::after{left:auto;right:84px;bottom:-7px}.volta>.guia .guia__f{width:200px;margin:0}}
+.guia--lado .guia__b{margin-bottom:20px}.guia--lado{flex-direction:row-reverse;justify-content:flex-end}.guia--lado .guia__b{flex:0 1 auto;max-width:56ch}.guia--lado .guia__b::after{left:-7px;bottom:24px}
+.galera{margin:22px 0 0 20px}.galera .guia__f{width:120px}.galera+.codigo{margin-top:0}
+@media(prefers-reduced-motion:no-preference){
+.volta .guia--p .guia__f,.volta .guia--f .guia__f{transform-origin:50% 100%}.volta .guia--p .guia__f{animation:chega-p 420ms var(--sai)}.volta .guia--f .guia__f,.galera .guia__f{animation:pula 560ms var(--sai)}.volta .guia__b{animation:balao 260ms var(--sai) 80ms backwards}
+@keyframes chega-p{from{transform:translateY(14%) rotate(-4deg)}to{transform:none}}@keyframes pula{0%{transform:none}35%{transform:translateY(-9%) scale(.98,1.03)}70%{transform:scale(1.03,.97)}100%{transform:none}}@keyframes balao{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}}
+.pontos .erro:empty{display:block}
+html:has(body:is(.com-turma,.em-aula)[data-etapa=f15]){background:#effaea}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67]){background:#fff7ea}html:has(body:is(.com-turma,.em-aula)[data-etapa=f89]){background:#f6f4fd}
+/* No celular, a ajuda do troco fica logo depois do botão, onde a criança está olhando */
+@media(max-width:899px){.sim:has(.caixa){display:flex;flex-direction:column}.sim:has(.caixa)>.sim__c{order:0}.sim:has(.caixa)>.sim__r>div[aria-live]{order:1!important}.sim:has(.caixa)>.sim__r>.desafio{order:2!important}}
+
+/* Dentro do tema o cabeçalho encolhe e fica sem personagens: a atenção é da aula. */
+.em-aula .topo--area{background:var(--faixa);border-bottom:0}.em-aula .marca svg{fill:#fff}.em-aula .marca circle{fill:#ffb37f}.em-aula .topo--area :focus-visible{outline-color:#fff}
+.em-aula .conta-u,.em-aula .conta-u__t,.em-aula .conta-u__t b,.em-aula .conta-u__t i,.em-aula #sair{color:#fff}.em-aula .duv.botao{background:#fff;color:var(--tinta)}
+@media(min-width:761px){.em-aula .topo--area .menu a{color:#fff}.em-aula .topo--area .menu a[aria-current]{background:rgba(255,255,255,.2)!important;color:#fff}}@media(min-width:761px) and (hover:hover) and (pointer:fine){.em-aula .topo--area .menu a:hover,.em-aula .topo--area .menu a[aria-current]:hover{background:rgba(255,255,255,.14)!important}}
+.fala--segue .rosto{visibility:hidden}.fala--segue p>b{display:none}
+/* 6º e 7º ano: cada parte do menu pinta o fundo com a cor do seu mascote. */
+:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=inicio]{--fundo:#fff4cc;--claro:#ffe08a}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=inicio]){background:#fff4cc}
+:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=trilha]{--fundo:#ffece0;--claro:#ffd0b3}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=trilha]){background:#ffece0}
+:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=treinar]{--fundo:#e6f2ff;--claro:#c3e0ff}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=treinar]){background:#e6f2ff}
+:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=calcular]{--fundo:#e0f6eb;--claro:#b9e8d1}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=calcular]){background:#e0f6eb}
+:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=caderno]{--fundo:#ffe9e6;--claro:#ffd0c9}html:has(body:is(.com-turma,.em-aula)[data-etapa=f67][data-parte=caderno]){background:#ffe9e6}
+@media(prefers-reduced-motion:no-preference){.com-turma[data-etapa=f67],.em-aula[data-etapa=f67]{transition:background-color 260ms ease}}
+
+/* Uma pergunta por vez, nas telas com muitos controles */
+.umporvez{display:grid;gap:12px}.passo{background:#fff;border-radius:var(--r);padding:8px 22px 18px;display:grid;gap:0;scroll-margin-top:170px}.passo__q{font:inherit;letter-spacing:0}
+.passo__q button{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--tinta);font:640 19px/1.25 var(--titulo);text-align:left;cursor:pointer;border-radius:var(--r-p)}
+.passo__q i{flex:none;width:32px;height:32px;border-radius:50%;background:#dfe9de;color:var(--verde);font:640 17px/32px var(--titulo);text-align:center}.passo--aberto .passo__q i{background:var(--verde);color:#fff}
+.passo__c{display:grid;gap:16px;padding:12px 0 16px}.passo__c[hidden]{display:none}.passo__r{color:var(--suave);font-size:16px;line-height:1.45}.passo:not(.passo--aberto) .passo__r{padding-left:46px}
+.passo--aberto .passo__r{background:var(--folha);border-radius:var(--r-m);padding:12px 16px;color:var(--tinta);font-size:17px}.passo__p{justify-self:start;margin-top:14px}.passo__p[hidden]{display:none}.passo b{font-weight:680;color:var(--tinta)}
+/* Palavra que abre a explicação */
+.toque{text-decoration:underline dotted 2px var(--cobre);text-underline-offset:5px;border-radius:4px}.toque[role=button]{cursor:pointer;padding:9px 3px;margin:0 -3px;background-clip:content-box}
+.toque[aria-expanded=true]{background-color:#fbdcc8}.teoria .toque-nota{background:#fbeadf;border-radius:var(--r-m);padding:12px 16px;margin-top:10px;max-width:64ch}.teoria .toque-dica{margin:0;color:var(--suave);font-size:16px;max-width:none}
+/* Palpite do médio */
+.comeco{display:grid;gap:20px 40px;margin-bottom:28px}.comeco .conversa{margin:0;align-content:start}@media(min-width:900px){.comeco{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.palpite{background:#fbeadf;border-radius:var(--r);padding:22px 24px;display:grid;gap:14px}.palpite h2{font:640 21px/1.3 var(--titulo);letter-spacing:0}.palpite__l{display:grid;gap:8px}
+.palpite__o{min-height:48px;padding:10px 18px;border:1.5px solid transparent;border-radius:var(--r-m);background:#fff;color:var(--tinta);font:560 17px/1.3 var(--fonte);text-align:left;cursor:pointer}.palpite__o[aria-pressed=true]{border-color:var(--cobre);font-weight:680}
+.palpite__s{font-size:15.5px;color:#7a3414}.palpite--fim{margin-top:24px;background:#dfebdd}.palpite--fim>p{max-width:64ch}.palpite__v{font-weight:620}.palpite__v[hidden]{display:none}.palpite__r p{margin-top:6px;max-width:64ch}.palpite__r:focus{outline:none}
+body[data-etapa=f67] .desafio:not(.desafio--ok){background:#fff}
+@media(max-width:899px){.sim--umporvez>.sim__c{order:1}.sim--umporvez .frase{order:2}.sim--umporvez .gr-caixa{order:3}.sim--umporvez .nums dd:not(.num__obs){font-size:clamp(13.5px,3.75vw,21px)}}

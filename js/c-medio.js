@@ -666,3 +666,64 @@ Object.assign(window.APOIO = window.APOIO || {}, {
     conversa: 'Presente repetido e sem defeito: a loja é obrigada a trocar?',
   },
 });
+
+/* Médio: história de abertura, perguntas da prática e palavras que abrem ao toque. */
+(() => {
+  const F = window.Fin, { R, R0, P, meses } = window.Fmt, T = (id) => window.TEMAS.find((t) => t.id === id), anos = (n) => n === 1 ? '1 ano' : n + ' anos';
+  const historia = (id, conversa, p, o, c, r) => { const t = T(id); t.conversa = conversa; t.palpite = { p, o, c, r }; };
+  historia('salario', [['rosa', 'Assinei meu primeiro contrato: R$ 2.400 por mês. Já fiz a lista do que vou comprar!'], ['lia', 'Espera o dinheiro cair na conta antes de comprar.']],
+    'Quanto você acha que vai cair na conta da Rosa?', ['Os R$ 2.400 inteiros', 'Perto de R$ 2.200', 'Perto de R$ 1.200'], 1, 'Na nossa tabela inventada, saem R$ 195 de desconto e caem R$ 2.205. É com esse valor que ela deve fazer a lista.');
+  historia('juros', [['davi', 'Guardei R$ 1.000 a 2% ao mês. São R$ 20 por mês, então em um ano ganho R$ 240. Certo?'], ['lia', 'Quase. E os juros que os R$ 20 também ganham?']],
+    'Quanto o Davi vai ganhar em um ano?', ['Os mesmos R$ 240', 'Um pouco mais que R$ 240', 'O dobro de R$ 240'], 1, 'Com juros compostos, ele ganha R$ 268,24. Em um ano a diferença é pequena. Em muitos anos, ela fica enorme.');
+  historia('credito', [['nina', 'Eu devia R$ 1.000 no cartão e paguei R$ 150. Agora só devo R$ 850!'], ['lia', 'Você olhou os juros? São de 10% ao mês.']],
+    'Quanto a Nina ainda deve?', ['R$ 850', 'R$ 950', 'R$ 1.100'], 1, 'Ela deve R$ 950. Dos R$ 150, R$ 100 pagaram os juros do mês. Só R$ 50 diminuíram a dívida.');
+  historia('inflacao', [['otto', 'Meu salário subiu 4% este ano. Vou poder comprar mais!'], ['lia', 'No mercado, os preços subiram 6%.']],
+    'Com o salário novo, o Otto compra mais ou menos coisas?', ['Mais coisas', 'A mesma quantidade', 'Menos coisas'], 2, 'Menos. O salário subiu 4%, mas os preços subiram 6%. Ele consegue comprar 1,9% menos do que antes.');
+  historia('reserva', [['mei', 'Gasto R$ 1.600 por mês com o essencial. Se eu ficar sem trabalho, o que tenho guardado dura quanto?'], ['lia', 'Eu faço essa conta ao contrário: quantos meses eu quero aguentar?']],
+    'Quanto a Mei deveria ter guardado?', ['R$ 1.600, um mês', 'De R$ 4.800 a R$ 9.600', 'R$ 50.000, por garantia'], 1, 'Uma referência comum é guardar de 3 a 6 meses do gasto essencial. Para ela, são de R$ 4.800 a R$ 9.600.');
+  historia('investimentos', [['gil', 'Vou colocar meus R$ 1.000 em ações. Ação sempre sobe, né?'], ['lia', 'E se vier um ano ruim, em que elas caem 20%?']],
+    'Quem deixa 70% em renda fixa e 30% em ações, nesse ano ruim:', ['Perde 20%', 'Perde um pouco', 'Ainda ganha um pouco'], 2, 'Se a renda fixa rende 10% no ano, ela ganha R$ 70 e as ações perdem R$ 60. Sobram R$ 10. O Gil, só com ações, perderia R$ 200.');
+  historia('imovel', [['davi', 'Meu tio diz que pagar aluguel é jogar dinheiro fora.'], ['lia', 'Eu pago R$ 700 de aluguel e já pensei nisso. Mas comprar também tem custo.']],
+    'Quem compra financiado sempre termina com mais dinheiro?', ['Sim, sempre', 'Não, nunca', 'Depende dos números'], 2, 'Depende. Juros, valor do aluguel e rendimento do dinheiro investido mudam o resultado. Na próxima tela, você mexe em cada um.');
+  historia('golpes', [['lia', 'Um colega do trabalho perdeu cinco apostas seguidas. Ele diz que agora é a vez dele de ganhar.'], ['gil', 'E a aposta sabe que ele perdeu?']],
+    'Depois de cinco derrotas, a chance de ganhar a próxima:', ['Aumenta', 'Diminui', 'Continua igual'], 2, 'Continua igual. A aposta não lembra do passado. E, na média, quem joga recebe de volta menos do que colocou.');
+  historia('contrato', [['rosa', 'Posso ganhar R$ 2.400 com carteira ou cobrar R$ 2.900 por conta própria. Fico com os R$ 2.900!'], ['lia', 'Faça a conta do ano inteiro. Você teria R$ 500 de custos por mês e um mês sem trabalho.']],
+    'No fim do ano, com qual das duas sobra mais?', ['Conta própria', 'Carteira assinada', 'Dá na mesma'], 1, 'Nesse exemplo, a carteira. São R$ 29.400 no ano, contra R$ 25.440 por conta própria. Com outros números, o resultado pode virar.');
+  historia('imposto', [['otto', 'Vou ganhar R$ 5.000 e cair na faixa de 20%. Vou perder R$ 1.000 de imposto!'], ['lia', 'Será que os 20% são sobre tudo?']],
+    'Quanto o Otto paga de imposto?', ['R$ 1.000', 'R$ 400', 'R$ 200'], 1, 'Na nossa tabela inventada, ele paga R$ 400. Os 20% valem só para o que passa de R$ 4.000. No total, são 8% da renda.');
+  historia('consumidor', [['mei', 'Comprei um fone pela internet. Chegou ontem e não gostei. Mas ele não tem defeito.'], ['lia', 'Você comprou a distância. Isso muda tudo.']],
+    'A Mei pode devolver e receber o dinheiro?', ['Não, só se tivesse defeito', 'Sim, sem explicar o motivo', 'Sim, mas perde o frete'], 1, 'Ela tem 7 dias depois de receber o produto. Recebe tudo de volta, inclusive o frete, e não precisa explicar.');
+
+  T('imovel').pratica.passos = [
+    { t: 'Quanto custa comprar?', ids: ['preco', 'entrada'], diz: (v) => { const e = v.preco * v.entrada / 100; return [`A entrada é de ${R0(e)}.`, `O banco empresta ${R0(v.preco - e)}.`]; } },
+    { t: 'Como fica o empréstimo?', ids: ['taxa', 'anos', 'tipo'], diz: (v) => { const x = F.comprarOuInvestir({ ...v, custo: 1 }); return [`Você paga por ${anos(v.anos)}.`, v.tipo === 'sac' ? `A parcela começa em ${R0(x.primeira.parcela)} e termina em ${R0(x.ultima.parcela)}.` : `A parcela é de ${R0(x.primeira.parcela)} por mês.`]; } },
+    { t: 'E se alugar?', ids: ['aluguel'], diz: (v) => { const x = F.comprarOuInvestir({ ...v, custo: 1 }), g = x.primeira.parcela + v.preco * .01 / 12, d = Math.round(g) - v.aluguel; return [`Comprar gasta perto de ${R0(g)} no primeiro mês, com imposto e consertos.`, d === 0 ? 'Os dois gastam o mesmo.' : `Quem ${d > 0 ? 'aluga' : 'compra'} investe a diferença: ${R0(Math.abs(d))}.`]; } },
+    { t: 'O que cresce mais com os anos?', ids: ['valoriza', 'rende'], diz: (v) => [`Em ${anos(v.anos)}, o imóvel passa a valer ${R0(F.composto(v.preco, v.valoriza, v.anos))}.`, `Só a entrada, investida, vira ${R0(F.composto(v.preco * v.entrada / 100, v.rende, v.anos * 12))}.`] }];
+  T('inflacao').pratica.passos = [
+    { t: 'Quanto você guarda, e por quanto tempo?', ids: ['c', 'n'], diz: (v) => [`São ${R0(v.c)} por ${anos(v.n)}.`, `Sem render, continuam ${R0(v.c)}.`] },
+    { t: 'Quanto os preços sobem?', ids: ['inf'], diz: (v) => [`O que hoje custa ${R0(v.c)}`, `vai custar ${R0(F.composto(v.c, v.inf, v.n))}.`] },
+    { t: 'Quanto o dinheiro rende?', ids: ['r'], diz: (v) => [`Os ${R0(v.c)} viram ${R0(F.composto(v.c, v.r, v.n))}.`, v.r === v.inf ? 'Compra o mesmo que hoje.' : v.r > v.inf ? 'Compra mais do que hoje.' : 'Compra menos do que hoje.'] }];
+  T('reserva').pratica.passos = [
+    { t: 'Quanto você precisa guardar?', ids: ['e', 'm'], diz: (v) => [`${R0(v.e)} × ${meses(v.m)}.`, `A meta é ${R0(v.e * v.m)}.`] },
+    { t: 'Quanto falta?', ids: ['t'], diz: (v) => { const m = v.e * v.m; return v.t >= m ? [`Você já tem ${R0(v.t)}.`, 'A meta está cumprida.'] : [`${R0(m)} menos ${R0(v.t)}.`, `Faltam ${R0(m - v.t)}.`]; } },
+    { t: 'Quanto dá para guardar por mês?', ids: ['g'], diz: (v) => { const m = v.e * v.m, f = m - v.t; return f <= 0 ? ['Não falta nada.', 'Dá para começar outra meta.'] : [`${R0(f)} ÷ ${R0(v.g)}.`, `Leva ${meses(F.mesesParaMeta(m, v.t, v.g))}.`]; } }];
+  T('contrato').pratica.passos = [
+    { t: 'Quanto rende um ano com carteira?', ids: ['bruto'], diz: (v) => { const l = v.bruto - F.desconto(v.bruto); return [`Caem ${R0(l)} por mês, mais 13º e férias.`, `São ${R0(l * (13 + 1 / 3))} no ano, fora o FGTS.`]; } },
+    { t: 'Quanto entra por conta própria?', ids: ['fat', 'parado'], diz: (v) => [`${12 - v.parado} meses × ${R0(v.fat)}.`, `Entram ${R0((12 - v.parado) * v.fat)} no ano.`] },
+    { t: 'Quanto disso vai para os custos?', ids: ['custo'], diz: (v) => { const c = (12 - v.parado) * v.custo + 960, s = (12 - v.parado) * v.fat - c; return [`${R0(c)} no ano, já com a contribuição.`, s >= 0 ? `Sobram ${R0(s)}.` : `Faltam ${R0(-s)}.`]; } }];
+
+  const prev = 'O sistema que paga aposentadoria e ajuda quem fica sem poder trabalhar.', nf = 'O documento que prova a compra, com data e valor.', trib = 'O nome geral do que se paga ao governo: imposto, taxa e contribuição.', infl = 'O aumento geral dos preços.', auto = 'Quem trabalha por conta própria, sem patrão.';
+  Object.assign(window.TOQUE = window.TOQUE || {}, {
+    salario: { 'previdência': prev },
+    juros: { 'calote': 'Quando alguém não paga o que deve.', 'inflação': infl, 'incide': 'A taxa é calculada em cima desse valor.', 'saldo': 'O valor que está acumulado agora.' },
+    credito: { 'tarifas': 'Valores que o banco cobra por um serviço.', 'tributos': trib, 'rotativo do cartão': 'A dívida que nasce quando a pessoa não paga a fatura inteira.' },
+    inflacao: { 'índice': 'Um número que resume a mudança de muitos preços.', 'IBGE': 'O instituto público que pesquisa a população, os preços e a economia do Brasil.' },
+    reserva: { 'renda variável': 'Aqui, um ganho que muda todo mês, como comissão e bico.', 'autônomos': auto },
+    investimentos: { 'fundo': 'Dinheiro de muitas pessoas, investido junto.', 'bolsa': 'O mercado onde se compram e vendem ações.', 'índice': 'Uma média que mostra como anda um grupo de ações.', 'cota': 'Um pedacinho de um fundo.', 'ativos': 'Coisas que valem dinheiro, como ações e títulos.', 'câmbio': 'O preço de uma moeda em outra, como o dólar em reais.', 'FGC': 'O fundo que devolve o dinheiro se o banco quebrar, até um limite.', 'inflação': infl },
+    imovel: { 'amortização': 'A parte da parcela que diminui a dívida.', 'índice': 'Um número oficial usado para reajustar valores.', 'TR': 'Taxa Referencial, usada para corrigir financiamentos.', 'patrimônio': 'Tudo o que a pessoa tem, menos o que ela deve.' },
+    golpes: { 'canal oficial': 'O telefone, o site ou o aplicativo da própria empresa.' },
+    contrato: { 'vínculo de emprego': 'A relação que garante os direitos da CLT ao trabalhador.', 'termo de compromisso': 'O contrato do estágio.', 'recesso': 'O descanso do estagiário, parecido com férias.', 'FGTS': 'Um depósito que a empresa faz todo mês em uma conta no nome do empregado.', '13º': 'Um salário a mais no fim do ano.', 'CLT': 'A lei que reúne os direitos de quem tem carteira assinada.', 'previdência': prev, 'sem justa causa': 'Quando a empresa demite e a pessoa não cometeu falta grave.', 'seguro-desemprego': 'Um valor pago por alguns meses a quem perdeu o emprego.', 'CNPJ': 'O número de registro da empresa, como um CPF.', 'faturamento': 'Tudo o que entrou com as vendas, antes de tirar os custos.' },
+    imposto: { 'incide': 'O imposto é calculado em cima desse valor.', 'tributos': trib, 'rendimento tributável': 'A parte da renda que entra na conta do imposto.', 'dívida pública': 'O que o governo deve a quem emprestou dinheiro a ele.', 'CBS': 'O novo tributo do governo federal sobre o que se compra.', 'PIS': 'Junto com a Cofins, é um tributo federal embutido nos preços.', 'ICMS': 'O imposto dos estados, embutido no preço dos produtos.', 'ISS': 'O imposto das cidades sobre os serviços.', 'IBS': 'O novo tributo de estados e cidades sobre o que se compra.' },
+    consumidor: { 'fornecedor': 'Quem fabrica ou vende o produto.', 'abatimento': 'Um desconto no preço.', 'nota fiscal': nf, 'Procon': 'O órgão público que ajuda quem teve problema com uma compra.' }
+  });
+})();

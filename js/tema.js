@@ -51,14 +51,39 @@
   };
   const rodape = V.rodape = (...b) => h('div.rodape', null, b);
 
+  // Palavra difícil: o botão abre a explicação logo abaixo do parágrafo. Uma aberta por vez.
+  function teoria(t) {
+    const lista = Object.entries(V.toque(t.id)).sort((a, b) => b[0].length - a[0].length), falta = new Map(lista), dica = lista.length && !V.S.tocou ? h('p.toque-dica', null, 'Não conhece uma palavra ', h('span.toque', null, 'pontilhada'), '? Toque nela.') : null;
+    let aberta = null, n = 0; const fecha = () => { if (!aberta) return; aberta.b.setAttribute('aria-expanded', 'false'); aberta.x.remove(); aberta = null; };
+    const abre = (b, w, expl) => { const era = aberta && aberta.b === b; fecha(); if (era) return; const x = h('p.toque-nota', { id: 'nota-' + b.id, role: 'status' }); b.closest('p').after(x); x.append(h('b', null, w[0].toUpperCase() + w.slice(1) + ': '), expl); b.setAttribute('aria-expanded', 'true'); aberta = { b, x }; if (!V.S.tocou) { V.S.tocou = true; guardar(); } };
+    const parte = (txt) => {
+      let melhor = null; for (const [w, expl] of falta) { const m = new RegExp('(?<![\\p{L}\\d])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'u').exec(txt); if (m && (!melhor || m.index < melhor.i)) melhor = { i: m.index, w, expl }; }
+      if (!melhor) return [txt]; const { i, w, expl } = melhor; falta.delete(w);
+      const b = h('span.toque', { role: 'button', tabindex: '0', id: 'palavra-' + (++n), 'aria-expanded': 'false', onclick: () => abre(b, w, expl), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(b, w, expl); } } }, w);
+      return [txt.slice(0, i), b, ...parte(txt.slice(i + w.length))]; };
+    const cx = h('div.teoria', null, dica, t.teoria.map((s) => h('section', null, h('h2', null, s.t), s.p.map((x) => h('p', null, parte(x))), s.formula ? h('p.formula', null, s.formula) : null)));
+    cx.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberta) { const b = aberta.b; fecha(); b.focus(); } }); return cx;
+  }
+  const conversa = (t) => h('div.conversa', null, t.conversa.map(([q, txt], k) => h('div.fala' + (k && t.conversa[k - 1][0] === q ? '.fala--segue' : '') + (k % 2 && t.conversa.some((c) => c[0] !== q) ? '.fala--d' : ''), null, rosto(q), h('p', null, h('b', null, V.ROSTOS[q]), txt))));
+  // Médio: um palpite antes de estudar, e a mesma pergunta de volta depois da leitura.
+  function palpite(t, d) {
+    const p = t.palpite, st = h('p.palpite__s', { role: 'status' }), seu = h('p.palpite__v'), res = h('div', { 'aria-live': 'polite' });
+    const bs = p.o.map((o, k) => h('button.palpite__o', { type: 'button', id: 'palpite-' + k, onclick: () => { d.palpite = k; guardar(); pinta(); } }, o));
+    const pinta = () => { bs.forEach((b, k) => b.setAttribute('aria-pressed', String(d.palpite === k))); st.textContent = d.palpite === null ? 'Ainda não precisa saber. É só um palpite.' : 'Palpite guardado. A resposta está depois do texto.'; seu.textContent = d.palpite === null ? '' : `Seu palpite: ${p.o[d.palpite]}.`; seu.hidden = d.palpite === null; if (res.firstChild && res.firstChild.id !== 'ver-palpite') mostra(); };
+    const mostra = () => res.replaceChildren(h('div.palpite__r', { id: 'resposta-palpite', tabindex: '-1' }, h('b', null, d.palpite === p.c ? `Você acertou: ${p.o[p.c]}.` : `Resposta: ${p.o[p.c]}.`), h('p', null, p.r)));
+    res.append(botao('ver-palpite', 'Ver a resposta', '', () => { mostra(); $('resposta-palpite').focus({ preventScroll: true }); })); pinta();
+    return { antes: h('section.palpite', { 'aria-label': 'Seu palpite' }, h('h2', null, p.p), h('div.palpite__l', null, bs), st), depois: h('section.palpite.palpite--fim', null, h('h2', null, 'Lembra da pergunta do começo?'), h('p', null, p.p), seu, res) };
+  }
   const exemplo = (t) => h('section.exemplo', null, h('h2', null, t.exemplo.t), h('dl', null, t.exemplo.linhas.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))), h('p', null, t.exemplo.nota));
   function entender(t, d, ir) {
+    const pal = t.palpite ? palpite(t, d) : null;
     return h('div', null, h('div.capa', null, h('div.abre', null, h('h1', { id: 'titulo', tabindex: '-1' }, t.titulo), h('p', null, t.resumo + '.'), h('p.capa__m', null, t.etapa === 'f15' ? `${t.min} minutos, junto com a professora` : `${t.min} minutos, com teoria, prática, 4 questões e um caso`)),
         V.foto(t.id, '.foto--tema')), h('div.corpo', null,
-      t.conversa ? h('div.conversa', null, t.conversa.map(([q, txt], k) => h('div.fala' + (k % 2 && t.conversa.some((c) => c[0] !== q) ? '.fala--d' : ''), null, rosto(q), h('p', null, h('b', null, V.ROSTOS[q]), txt)))) : null,
-      h('div.duas', null, h('div.teoria', null, t.teoria.map((s) => h('section', null, h('h2', null, s.t), s.p.map((x) => h('p', null, x)), s.formula ? h('p.formula', null, s.formula) : null))),
+      pal ? h('div.comeco', null, conversa(t), pal.antes) : t.conversa ? conversa(t) : null,
+      h('div.duas', null, teoria(t),
         h('aside.lado', null, exemplo(t), barras(t.figura),
           h('section.termos', null, h('h2', null, 'Termos deste tema'), h('dl', null, t.termos.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b))))))),
+      pal ? pal.depois : null,
       rodape(botao('seguir', 'Praticar', '.botao--forte', () => ir(1)))));
   }
 
@@ -73,12 +98,21 @@
     const cx = h('section.desafio', null, h('h2', null, 'Desafio'), h('p', null, p.desafio), st);
     return { cx, ver(ok) { if (ok && !d.desafio) { d.desafio = true; guardar(); } cx.classList.toggle('desafio--ok', d.desafio); const m = ok ? 'Isso. Desafio resolvido.' : d.desafio ? 'Já resolvido. Pode continuar testando.' : p.tipo ? 'Ainda não. Continue tentando.' : 'Ainda não. Mexa nos controles.'; if (st.textContent !== m) st.textContent = m; } };
   }
+  // Telas com muitos controles: uma pergunta aberta por vez, com a conta escrita embaixo.
+  function emPassos(p, controle) {
+    const l = p.passos.map((x, k) => {
+      const r = h('p.passo__r', { role: 'status' }), corpo = h('div.passo__c', { id: 'passo-c' + (k + 1) }, x.ids.map(controle)), b = h('button', { type: 'button', id: 'passo-' + (k + 1), 'aria-controls': 'passo-c' + (k + 1), onclick: () => abre(k) }, h('i', { 'aria-hidden': 'true' }, String(k + 1)), h('span', null, x.t));
+      const seg = k < p.passos.length - 1 ? h('button.botao.passo__p', { type: 'button', id: 'passo-seg-' + (k + 1), onclick: () => { abre(k + 1); const f = $('passo-' + (k + 2)); f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } }, 'Próxima pergunta') : null;
+      return { r, corpo, b, seg, li: h('li.passo', null, h('h2.passo__q', null, b), corpo, r, seg) }; });
+    const abre = (k) => l.forEach((x, j) => { const a = j === k; x.li.classList.toggle('passo--aberto', a); x.corpo.hidden = !a; if (a) x.viu = true; x.r.hidden = !x.viu; if (x.seg) x.seg.hidden = !a; x.b.setAttribute('aria-expanded', String(a)); }); abre(0);
+    return { cx: h('ol.umporvez', null, l.map((x) => x.li)), conta: (v) => l.forEach((x, k) => { const [a, b] = p.passos[k].diz(v), y = a + ' ' + b; if (x.r.textContent !== y) x.r.replaceChildren(a + ' ', h('b', null, b)); }) };
+  }
   function simulador(p, d) {
     const v = {}, g = grafico(), nums = h('dl.nums'), frase = h('p.frase', { 'aria-live': 'polite' }), des = caixaDesafio(p, d);
     const saidas = {}, entradas = {};
     for (const c of p.controles) { const x = d.prat && Number(d.prat[c.id]); v[c.id] = Number.isFinite(x) && x >= c.min && x <= c.max ? x : c.v; }
     if (p.escolha) v[p.escolha.id] = d.prat && p.escolha.o.some((o) => o[0] === d.prat[p.escolha.id]) ? d.prat[p.escolha.id] : p.escolha.v;
-    const roda = () => { const r = p.calc(v); numeros(nums, r.nums); g.pinta(r.graf); frase.textContent = r.frase || ''; frase.hidden = !r.frase; des.ver(p.ok(v)); d.prat = { ...v }; };
+    const roda = () => { const r = p.calc(v); numeros(nums, r.nums); g.pinta(r.graf); frase.textContent = r.frase || ''; frase.hidden = !r.frase; des.ver(p.ok(v)); d.prat = { ...v }; if (p.passos) passos.conta(v); };
     const poe = (c, x) => { v[c.id] = Math.min(c.max, Math.max(c.min, Math.round(x / c.step) * c.step)); v[c.id] = Number(v[c.id].toFixed(4)); const e = entradas[c.id]; e.value = v[c.id]; e.style.setProperty('--p', (v[c.id] - c.min) / (c.max - c.min) * 100 + '%'); saidas[c.id].textContent = c.f(v[c.id]); e.setAttribute('aria-valuetext', c.f(v[c.id])); };
     const controles = p.controles.map((c) => {
       const id = 'c-' + c.id; saidas[c.id] = h('output', { for: id });
@@ -90,8 +124,9 @@
     p.controles.forEach((c) => poe(c, v[c.id]));
     const seg = p.escolha ? h('fieldset.seg', null, h('legend', null, p.escolha.rot), p.escolha.o.map(([val, nome]) => h('label', null, h('input', { type: 'radio', name: p.escolha.id, id: 'c-' + p.escolha.id + '-' + val, value: val, checked: v[p.escolha.id] === val, onchange: () => { v[p.escolha.id] = val; roda(); guardar(); } }), h('span', null, nome)))) : null;
     const inicial = botao('valores-iniciais', 'Valores iniciais', '.botao--texto', () => { p.controles.forEach((c) => poe(c, c.v)); if (p.escolha) { v[p.escolha.id] = p.escolha.v; $('c-' + p.escolha.id + '-' + p.escolha.v).checked = true; } roda(); guardar(); });
+    const passos = p.passos ? emPassos(p, (id) => p.escolha && p.escolha.id === id ? seg : controles[p.controles.findIndex((c) => c.id === id)]) : null;
     roda();
-    return h('div.sim', null, h('div.sim__c', null, seg, controles, inicial, des.cx), h('div.sim__r', null, nums, frase, g.caixa));
+    return h('div.sim' + (passos ? '.sim--umporvez' : ''), null, h('div.sim__c', null, passos ? passos.cx : [seg, controles], inicial, des.cx), h('div.sim__r', null, nums, frase, g.caixa));
   }
   function mensagens(p, d) {
     const r = d.prat && Array.isArray(d.prat.m) ? p.mensagens.map((_, k) => typeof d.prat.m[k] === 'boolean' ? d.prat.m[k] : null) : p.mensagens.map(() => null);
@@ -128,7 +163,8 @@
   // Caixa da lojinha: monta o troco com notas de brinquedo.
   function troco(p, d) {
     const N = p.rodadas.length, VAL = [20, 10, 5, 2, 1]; let r = d.prat && inteiro(d.prat.r, 0, N) ? d.prat.r : 0, mao = [];
-    const des = caixaDesafio(p, d), palco = h('div.caixa'), diz = h('p.frase', { role: 'status' });
+    const des = caixaDesafio(p, d), palco = h('div.caixa'), diz = h('p.frase', { role: 'status' }), ajuda = h('div', { 'aria-live': 'polite' });
+    const dica = (humor, txt) => ajuda.replaceChildren(V.fala('quinho', humor, [h('p', null, txt)], '.guia--lado')); dica('', 'Dica: comece pelo preço e conte até chegar no valor que a pessoa pagou.');
     const nota = (x, id, rot, fn) => h('button.nota-d.nota-d--' + x, { type: 'button', id, 'aria-label': rot, onclick: fn }, h('b', null, String(x)), h('span', null, x === 1 ? 'real' : 'reais'));
     const monta = (msg) => {
       des.ver(r >= N); d.prat = { r };
@@ -137,9 +173,9 @@
       palco.replaceChildren(h('dl.nums', null, [['Preço', R0(preco)], ['Pagou com', R0(pagou)], ['Na sua mão', R0(soma)]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))),
         h('div.caixa__g', { role: 'group', 'aria-label': 'Gaveta do caixa' }, VAL.map((x) => nota(x, 'nota-' + x, `Pegar ${x === 1 ? 'moeda' : 'nota'} de ${x} ${x === 1 ? 'real' : 'reais'}`, () => { if (mao.length < 12) mao.push(x); monta(); $('nota-' + x).focus({ preventScroll: true }); }))),
         h('div.caixa__m', { role: 'group', 'aria-label': 'Troco na mão' }, mao.length ? mao.map((x, k) => nota(x, 'mao-' + k, `Devolver ${x} à gaveta`, () => { mao.splice(k, 1); monta(); const f = $('mao-0') || $('nota-20'); f.focus({ preventScroll: true }); })) : h('p.nota', null, 'O troco aparece aqui. Toque para devolver à gaveta.')),
-        botao('entregar', 'Entregar o troco', '.botao--forte', () => { if (soma === certo) { r++; mao = []; monta(r < N ? `Troco certo: ${R0(certo)}. Próximo! Cliente ${r + 1} de ${N}: comprou ${p.rodadas[r][0]}.` : ''); } else monta(soma < certo ? `Ainda falta ${R0(certo - soma)}.` : `Passou ${R0(soma - certo)}. Tire um pouco.`); guardar(); const f = $('entregar') || $('troco-de-novo'); if (f) f.focus({ preventScroll: true }); }));
+        botao('entregar', 'Entregar o troco', '.botao--forte', () => { if (soma === certo) { dica('f', `Isso! De ${R0(preco)} até ${R0(pagou)} são ${R0(certo)}.`); r++; mao = []; monta(r < N ? `Troco certo: ${R0(certo)}. Próximo! Cliente ${r + 1} de ${N}: comprou ${p.rodadas[r][0]}.` : ''); } else dica('p', `Conte comigo: começa em ${R0(preco)} e vai até ${R0(pagou)}. Você já tem ${R0(soma)} na mão.`), monta(soma < certo ? `Ainda falta ${R0(certo - soma)}.` : `Passou ${R0(soma - certo)}. Tire um pouco.`); guardar(); const f = $('entregar') || $('troco-de-novo'); if (f) f.focus({ preventScroll: true }); }));
     }; monta();
-    return h('div.sim', null, h('div.sim__c', null, diz, palco), h('div.sim__r', null, h('div.fala', null, rosto('quinho'), h('p', null, 'Dica: comece pelo preço e conte até chegar no valor que a pessoa pagou.')), des.cx));
+    return h('div.sim', null, h('div.sim__c', null, diz, palco), h('div.sim__r', null, ajuda, des.cx));
   }
 
   function conferir(t, d, ir) {
@@ -149,7 +185,8 @@
         h('ol.revisao', null, t.questoes.map((q, k) => h('li' + (d.resp[k] === q.c ? '.ok' : ''), null, h('p', null, q.p), h('p.revisao__r', null, h('b', null, q.o[q.c] + '. '), q.r)))),
         rodape(V.confirma('refazer-questoes', 'Refazer as questões', 'Apagar as respostas?', '', () => { V.esqueceErros(t.id, true); d.resp = [null, null, null, null]; d.fim = [false, false, false, false]; d.q = 0; guardar(); desenhar(true); }), botao('seguir', 'Ir para o caso', '.botao--forte', () => ir(3))));
     }
-    const k = d.q, q = t.questoes[k], volta = h('div.volta', { 'aria-live': 'polite' }), prox = botao('proxima', k < 3 ? 'Próxima questão' : 'Ver resultado', '.botao--forte', () => { d.q = k + 1; guardar(); desenhar(true); }, { hidden: !d.fim[k] });
+    const k = d.q, q = t.questoes[k], quem = V.guia(t.etapa, t.n), volta = h('div.volta', { 'aria-live': 'polite' }), prox = botao('proxima', k < 3 ? 'Próxima questão' : 'Ver resultado', '.botao--forte', () => { d.q = k + 1; guardar(); desenhar(true); }, { hidden: !d.fim[k] });
+    V.chama(quem);
     let tent = d.resp[k] !== null && !d.fim[k] ? 1 : 0;
     const ops = q.o.map((o, j) => h('button.op', { type: 'button', id: 'op-' + j, onclick: () => {
       if (d.fim[k]) return; if (d.resp[k] === null) d.resp[k] = j; tent++;
@@ -159,11 +196,11 @@
     const mostra = (j) => {
       if (j !== null && j !== q.c) { ops[j].classList.add('op--erro'); ops[j].disabled = true; }
       if (d.fim[k]) { ops.forEach((b, n) => { b.disabled = true; if (n === q.c) b.classList.add('op--certa'); }); prox.hidden = false; }
-      volta.replaceChildren(...[j !== null && j !== q.c ? h('p.volta-erro', null, h('b', null, d.fim[k] ? 'Ainda não. ' : 'Não é essa. '), q.e[j], d.fim[k] ? '' : ' Tente mais uma vez.') : null,
-        d.fim[k] ? h('p.volta-ok', null, h('b', null, j === q.c ? 'Certo. ' : `Resposta: ${q.o[q.c]}. `), q.r) : null].filter(Boolean));
+      volta.replaceChildren(V.fala(quem, j === q.c ? 'f' : 'p', [j !== null && j !== q.c ? h('p.volta-erro', null, h('b', null, d.fim[k] ? 'Ainda não. ' : 'Não é essa. '), q.e[j], d.fim[k] ? '' : ' Tente mais uma vez.') : null,
+        d.fim[k] ? h('p.volta-ok', null, h('b', null, j === q.c ? 'Certo. ' : `Resposta: ${q.o[q.c]}. `), q.r) : null].filter(Boolean)));
     };
     if (d.fim[k]) mostra(d.resp[k]); else if (d.resp[k] !== null) mostra(d.resp[k]);
-    return h('div.corpo.corpo--estreito', null, h('p.conta-q', null, `Questão ${k + 1} de 4`, h('span.pontos', { 'aria-hidden': 'true' }, [0, 1, 2, 3].map((n) => h('i' + (d.fim[n] ? (d.resp[n] === t.questoes[n].c ? '.ok' : '.erro') : n === k ? '.agora' : ''))))),
+    return h('div.corpo.corpo--estreito.corpo--guia', null, h('p.conta-q', null, `Questão ${k + 1} de 4`, h('span.pontos', { 'aria-hidden': 'true' }, [0, 1, 2, 3].map((n) => h('i' + (d.fim[n] ? (d.resp[n] === t.questoes[n].c ? '.ok' : '.erro') : n === k ? '.agora' : ''))))),
       h('h1.pergunta', { id: 'titulo', tabindex: '-1' }, q.p), h('div.ops', null, ops), volta, rodape(k > 0 ? botao('voltar', 'Voltar', '', () => { d.q = k - 1; guardar(); desenhar(true); }) : botao('voltar', 'Rever a prática', '', () => ir(1)), prox));
   }
 
@@ -183,6 +220,7 @@
     const ok = completo(t), lista = V.trilha(t.etapa), prox = lista[lista.findIndex((x) => x.id === t.id) + 1], aluno = V.S.papel === 'aluno', cod = ok ? F.gerarCodigo(t.n, d.resp, d.dec) : null, av = h('p.nota', { role: 'status' });
     const falta = d.fim.findIndex((x) => !x);
     return h('div.corpo.corpo--estreito', null, h('div.abre', null, h('h1', { id: 'titulo', tabindex: '-1' }, ok ? 'Tema concluído' : 'Falta pouco'), h('p', null, ok ? `${t.titulo}: você acertou ${acertos(t)} de 4 na primeira tentativa${d.desafio ? ' e resolveu o desafio' : ''}.` : 'Responda as quatro questões e escolha uma saída no caso para gerar o código.')),
+      ok ? h('div.galera', { 'aria-hidden': 'true' }, V.rostoDe(V.guia(t.etapa, t.n), 'f')) : null,
       ok ? h('section.codigo', null, h('h2', null, 'Código para o professor'), h('p.codigo__v', { id: 'codigo-valor' }, cod), h('p', null, 'Ele leva só o tema, as respostas e a decisão. Não leva nome nem o que você escreveu.'),
         botao('copiar', 'Copiar código', '', async () => { try { await navigator.clipboard.writeText(cod); av.textContent = 'Código copiado.'; } catch (e) { av.textContent = 'Não deu para copiar. Selecione o código e copie.'; } }), av) : botao('completar', falta >= 0 ? 'Voltar às questões' : 'Ir para o caso', '.botao--forte', () => { if (falta >= 0) { d.q = falta; ir(2); } else ir(3); }),
       ok && aluno ? h('section.segue', null, h('h2', null, 'E agora?'), h('div.segue__l', null,
@@ -195,5 +233,5 @@
   const meioPratica = (p, d) => ({ mensagens, escolhas, cesta, troco })[p.tipo] ? { mensagens, escolhas, cesta, troco }[p.tipo](p, d) : simulador(p, d);
   V.pratica = meioPratica; V.figura = barras; V.exemplo = exemplo;
   // Prática solta, aberta a partir de Treinar. Usa o mesmo progresso do tema.
-  V.telas.simular = (id) => { const t = V.tema(id), d = zero(); return h('article.tema', null, h('header.tcab', null, h('div.tcab__t', null, h('a.volta', { href: '#treinar' }, 'Treinar'), h('p.tcab__n', null, t.titulo))), h('div.corpo.corpo--pratica', null, V.abre(t.pratica.titulo, t.pratica.texto), meioPratica(t.pratica, d), h('p.nota', null, t.pratica.limite), rodape(V.link('#treinar', 'Voltar'), V.link('#' + t.id, 'Abrir o tema completo', '.botao--forte')))); };
+  V.telas.simular = (id) => { const t = V.tema(id), d = zero();  return h('article.tema', null, h('header.tcab', null, h('div.tcab__t', null, h('a.volta', { href: '#treinar' }, 'Treinar'), h('p.tcab__n', null, t.titulo))), h('div.corpo.corpo--pratica', null, V.abre(t.pratica.titulo, t.pratica.texto), meioPratica(t.pratica, d), h('p.nota', null, t.pratica.limite), rodape(V.link('#treinar', 'Voltar'), V.link('#' + t.id, 'Abrir o tema completo', '.botao--forte')))); };
 })();

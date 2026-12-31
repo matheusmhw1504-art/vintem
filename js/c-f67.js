@@ -410,3 +410,25 @@ conserto: {
   casa: { t: 'Segunda vida', p: 'Desenhe um objeto quebrado e escreva dois destinos para ele que não sejam o lixo comum. Pode ser um objeto inventado.' },
   conversa: 'O que faz a gente trocar uma coisa que ainda daria para consertar?' },
 });
+
+/* 6º e 7º: perguntas da prática e palavras que abrem ao toque. */
+(() => {
+  const { R, R0 } = window.Fmt, T = (id) => window.TEMAS.find((t) => t.id === id), anos = (n) => n === 1 ? '1 ano' : String(n).replace('.', ',') + ' anos', ml = (n) => n.toLocaleString('pt-BR') + ' ml';
+  T('pacote').pratica.passos = [
+    { t: 'Quanto custa 1 litro na caixa grande?', ids: ['pg', 'qg'], diz: (v) => [`Ela tem ${ml(v.qg)} e custa ${R(v.pg)}.`, `Cada litro sai por ${R(v.pg / v.qg * 1000)}.`] },
+    { t: 'E na caixinha?', ids: ['pp', 'qp'], diz: (v) => [1000 % v.qp ? `Ela tem ${ml(v.qp)} e custa ${R(v.pp)}.` : `Em 1 litro cabem ${1000 / v.qp} caixinhas de ${R(v.pp)}.`, `Cada litro sai por ${R(v.pp / v.qp * 1000)}.`] }];
+  T('passeio').pratica.passos = [
+    { t: 'Quanto é o ônibus para cada um?', ids: ['b', 'n'], diz: (v) => [`${R0(v.b)} ÷ ${v.n} pessoas.`, `Cada um paga ${R(v.b / v.n)}.`] },
+    { t: 'E com o ingresso?', ids: ['i'], diz: (v) => [`${R(v.b / v.n)} de ônibus mais ${R0(v.i)} de ingresso.`, `Cada um paga ${R(v.b / v.n + v.i)}.`] },
+    { t: 'Quanto a vaquinha ajuda?', ids: ['q'], diz: (v) => v.q ? [`${R0(v.q)} ÷ ${v.n} pessoas.`, `Cada um paga ${R(v.q / v.n)} a menos.`] : ['Ainda não tem dinheiro na vaquinha.', 'Ninguém paga menos.'] }];
+  T('conserto').pratica.passos = [
+    { t: 'Quanto custa consertar, por ano?', ids: ['c', 'ac'], diz: (v) => [`${R0(v.c)} ÷ ${anos(v.ac)}.`, `Dá ${R(v.c / v.ac)} por ano.`] },
+    { t: 'E comprar uma nova?', ids: ['p', 'an'], diz: (v) => [`${R0(v.p)} ÷ ${anos(v.an)}.`, `Dá ${R(v.p / v.an)} por ano.`] }];
+  Object.assign(window.TOQUE = window.TOQUE || {}, {
+    festa: { 'por cento': 'De cada 100.' },
+    pacote: { 'ml': 'Mililitro. Um litro tem 1.000 ml.', 'compensa': 'Vale a pena.' },
+    promocao: { 'economiza': 'Gasta menos.' },
+    passeio: { 'vaquinha': 'Quando várias pessoas juntam dinheiro para a mesma coisa.', 'caixa': 'O dinheiro que a turma já juntou.' },
+    conserto: { 'compensa': 'Vale a pena.', 'ponto de coleta': 'Um lugar que recebe o lixo que não pode ir para a lixeira comum.' }
+  });
+})();
