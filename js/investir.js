@@ -281,7 +281,7 @@ window.INVESTIR = {
       if (!x) return; let n = 0;
       for (const id of SERIES) { const t = x.taxas[id]; if (!t || !Number.isFinite(t.valor) || !caixas[id]) continue; n++; caixas[id][0].textContent = id === 'dolar' ? R(t.valor) : id === 'ipca' ? `${P(t.valor, 2)} em 12 meses` : `${P(t.valor, 2)} ao ano`; caixas[id][1].textContent = t.em; }
       const ib = $('tx-ibov'); if (ib) ib.hidden = true; // o Ibovespa atualizado está no painel da bolsa
-      if (n) aviso.textContent = `Atualizado em ${x.quando}, com dados do Banco Central. O site busca números novos todo dia útil.`;
+      if (n) aviso.textContent = `Atualizado em ${x.quando}, com dados do Banco Central (pela BrasilAPI) e do IBGE. O site busca números novos todo dia.`;
     });
     return h('section.iv-hoje', null, lista, aviso, h('details.outras', null, h('summary', null, 'O que é cada número'), h('dl', null, D.taxas.map((t) => h('div', null, h('dt', null, t.nome), h('dd', null, t.oque + ' ' + t.usa, fonte(t.fonte, t.url)))))));
   }

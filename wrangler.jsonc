@@ -6,8 +6,8 @@
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "ASSETS" },
-  // Guarda os últimos números do Banco Central.
+  // Guarda os últimos números do dia.
   "kv_namespaces": [{ "binding": "MERCADO", "id": "954f1f50dbb747ef8b11f9c40575945e" }],
-  // Segunda a sexta, 22h30 em UTC, que são 19h30 em Brasília.
-  "triggers": { "crons": ["30 22 * * 1-5"] }
+  // Todo dia, 11h30 em UTC, que são 8h30 em Brasília.
+  "triggers": { "crons": ["30 11 * * *"] }
 }
